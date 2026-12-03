@@ -120,8 +120,7 @@ assert_all_bundles_reachable() {
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "dux-search"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "starship"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "yazi"
-  assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "nautilus"
-  assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "nautilus-python"
+  assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "strata"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "plymouth"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "plymouth-system-theme"
     assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "ddcutil"
@@ -141,7 +140,7 @@ assert_all_bundles_reachable() {
   assert_plan_has "$PLAN_DIR/files/managed-files.list" "~/.local/state/dms/session.json"
   assert_plan_has "$PLAN_DIR/files/managed-files.list" "~/.config/dms/themes/catppuccin/theme.json"
   assert_plan_has "$PLAN_DIR/files/managed-files.list" "~/.config/niri/dms/colors.kdl"
-  assert_plan_has "$PLAN_DIR/files/managed-files.list" "~/.local/share/nautilus-python/extensions/zz-copy-path.py"
+  assert_plan_has "$PLAN_DIR/files/managed-files.list" "~/.local/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service"
   assert_plan_has "$PLAN_DIR/files/managed-files.list" "/etc/npmrc"
   assert_file_contains "$PLAN_DIR/base-rationale.tsv" $'source\tcopr:duxlabs/dux-repo\tbase-login-manager'
   assert_file_contains "$PLAN_DIR/base-rationale.tsv" $'action\tdms-greeter\tbase-login-manager\tdesktop-service\tgraphical login'
@@ -281,7 +280,7 @@ assert_all_bundles_reachable() {
     snapshot; do
     assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "$package"
   done
-  assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "nautilus"
+  assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "strata"
 }
 
 @test "DE-like hardware support remains in the protected base" {
@@ -351,7 +350,7 @@ assert_all_bundles_reachable() {
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "ghostty"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "xdg-terminal-exec"
 
-  assert_plan_has "$PLAN_DIR/bundles.list" "base-desktop-apps"
+  assert_plan_has "$PLAN_DIR/bundles.list" "base-strata"
   assert_plan_has "$PLAN_DIR/bundles.list" "base-desktop-controls"
   refute_plan_has "$PLAN_DIR/bundles.list" "base-gtk-portals"
   refute_plan_has "$PLAN_DIR/bundles.list" "base-gtk-look"
@@ -362,7 +361,7 @@ assert_all_bundles_reachable() {
   refute_plan_has "$PLAN_DIR/actions/actions.list" "boot-splash"
   refute_plan_has "$PLAN_DIR/sources/rpmfusion.list" "rpmfusion-free"
   refute_plan_has "$PLAN_DIR/sources/flatpak-remotes.list" "flathub"
-  assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "nautilus"
+  assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "strata"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "pavucontrol"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "system-config-printer"
   refute_plan_has "$PLAN_DIR/packages/dnf.pkgs" "gnome-text-editor"
@@ -371,6 +370,8 @@ assert_all_bundles_reachable() {
   refute_plan_has "$PLAN_DIR/packages/dnf.pkgs" "qt6ct-kde"
   refute_plan_has "$PLAN_DIR/flatpak/apps.flatpaks" "org.gtk.Gtk3theme.adw-gtk3"
   refute_plan_has "$PLAN_DIR/files/managed-files.list" "~/.config/xdg-desktop-portal/niri-portals.conf"
+  # The existing desktop keeps its own "Show in folder" provider.
+  refute_plan_has "$PLAN_DIR/files/managed-files.list" "~/.local/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service"
 }
 
 @test "auto desktop app profile uses minimal when an existing full desktop is detected" {
@@ -383,7 +384,7 @@ assert_all_bundles_reachable() {
 
   assert_file_contains "$PLAN_DIR/summary.txt" "Desktop app profile: minimal"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "niri"
-  assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "nautilus"
+  assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "strata"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "pavucontrol"
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "system-config-printer"
   refute_plan_has "$PLAN_DIR/packages/dnf.pkgs" "xdg-desktop-portal-gnome"

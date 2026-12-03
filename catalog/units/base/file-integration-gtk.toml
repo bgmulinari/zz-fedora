@@ -1,5 +1,6 @@
 id = "base-file-integration-gtk"
-description = "GTK and Nautilus file integration packages for Fedora"
+description = "GVfs backends, thumbnails, and Strata as the session file manager for Fedora"
+config = ["strata-file-manager"]
 
 [base]
 order = 170

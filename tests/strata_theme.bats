@@ -35,13 +35,15 @@ theme_keys() {
   grep -o '^[a-z_]* =' "$1"
 }
 
-@test "Strata plans its COPR, theme action, and managed configuration" {
+@test "base plans Strata with its COPR, theme action, and managed configuration" {
   source_modules
-  build_test_plan "desktop=strata"
+  build_test_plan
   assert_plan_has "$PLAN_DIR/packages/dnf.pkgs" "strata"
   assert_plan_has "$PLAN_DIR/actions/actions.list" "strata-theme"
   assert_plan_has "$PLAN_DIR/config/components.list" "strata"
   assert_plan_has "$PLAN_DIR/sources/copr.list" "copr:@lgse/strata"
+  assert_plan_has "$PLAN_DIR/config/components.list" "strata-file-manager"
+  assert_file_contains "$PLAN_DIR/base-rationale.tsv" $'source\tcopr:@lgse/strata\tbase-strata'
 }
 
 @test "Strata theme is wired through the matugen drop-in and its sync helper" {

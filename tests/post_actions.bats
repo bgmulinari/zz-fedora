@@ -71,7 +71,7 @@ setup() {
   assert_file_contains "$TEST_ROOT/commands.log" "xdg-mime default org.gnome.Showtime.desktop video/x-matroska"
   assert_file_contains "$TEST_ROOT/commands.log" "xdg-mime default org.gnome.Decibels.desktop audio/mpeg"
   assert_file_contains "$TEST_ROOT/commands.log" "xdg-mime default org.gnome.TextEditor.desktop text/plain"
-  assert_file_contains "$TEST_ROOT/commands.log" "xdg-mime default org.gnome.Nautilus.desktop application/zip"
+  assert_file_contains "$TEST_ROOT/commands.log" "xdg-mime default io.github.lgse.Strata.desktop inode/directory"
 }
 
 @test "update mode reapplies MIME defaults only for packages that remain installed" {
@@ -79,7 +79,7 @@ setup() {
   UPDATE_MODE=1
   DRY_RUN=0
   fedora_package_installed() {
-    [[ "$1" == "nautilus" ]]
+    [[ "$1" == "strata" ]]
   }
   desktop_file_installed_for_user() { return 0; }
   have_cmd() {
@@ -93,7 +93,7 @@ setup() {
 
   run_without_bats_debug_trap configure_default_applications_from_tsv
 
-  assert_file_contains "$TEST_ROOT/commands.log" "xdg-mime default org.gnome.Nautilus.desktop application/zip"
+  assert_file_contains "$TEST_ROOT/commands.log" "xdg-mime default io.github.lgse.Strata.desktop inode/directory"
   refute_file_contains "$TEST_ROOT/commands.log" "org.gnome.Decibels.desktop"
 }
 
@@ -269,7 +269,7 @@ setup() {
 
   [ "$status" -eq 0 ]
   assert_contains "$output" "xdg-terminals.list"
-  refute_contains "$output" "xdg-mime default org.gnome.Nautilus.desktop"
+  refute_contains "$output" "xdg-mime default io.github.lgse.Strata.desktop"
   refute_contains "$output" "xdg-mime default org.gnome.Papers.desktop"
   refute_contains "$output" "xdg-mime default org.gnome.Showtime.desktop"
 }
@@ -477,7 +477,7 @@ setup() {
   local binds="$TARGET_HOME/.config/niri/dms/binds.kdl"
   assert_file_contains "$binds" 'dms ipc call spotlight toggle'
   assert_file_contains "$binds" 'spawn "ghostty" "+new-window"'
-  assert_file_contains "$binds" 'spawn "nautilus" "--new-window"'
+  assert_file_contains "$binds" 'spawn "strata"'
   # Attributes DMS round-trips through its Settings UI.
   assert_file_contains "$binds" 'allow-when-locked=true'
   assert_file_contains "$binds" 'cooldown-ms=150'

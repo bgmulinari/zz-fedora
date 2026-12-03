@@ -6,6 +6,7 @@ source	cisco-openh264	desktop-service	Fedora package manager	Enables Fedora Open
 source	copr:duxlabs/dms	desktop-service	DMS shell	Provides the DMS (Dux Shell) stable package for the required base desktop.
 source	copr:duxlabs/dux-repo	desktop-service	DMS ecosystem and Qt theme	Provides quickshell, matugen, dux-search, Dux Greeter, and qt6ct-kde for the required base desktop.
 source	copr:scottames/ghostty	default-app	Ghostty	Provides the Ghostty package used as the default terminal.
+source	copr:@lgse/strata	default-app	Strata	Provides the Strata package used as the default file manager.
 source	copr:atim/starship	theme-font	Starship prompt	Provides the Starship package used by the base shell prompt.
 source	copr:lihaohong/yazi	default-app	Yazi shell file manager	Provides the Yazi package used by the base shell tooling.
 source	terra	default-app	Screenshot annotation	Provides satty, the editor the shipped screenshot keybinds open; Fedora does not package it.
@@ -62,6 +63,7 @@ dnf	qt6-qtimageformats	dms	DMS image previews	Adds WebP/TIFF/GIF image format su
 dnf	kf6-kimageformats	dms	DMS image previews	Adds AVIF/HEIF/JXL image format support used by DMS wallpapers and previews.
 dnf	ghostty	default-app	default terminal	Provides the default terminal used by keybindings and xdg-terminal-exec.
 action	jetbrains-mono-nerd-font	theme-font	terminal and prompt rendering	Installs the pinned Nerd Font used by Ghostty and Starship glyphs.
+action	strata-theme	theme-font	Strata	Publishes the DMS palette as the Strata theme, selects it when Strata has no settings yet, and seeds the glass stylesheet.
 action	desktop-cursor-theme	theme-font	Niri and graphical applications	Installs the pinned cursor theme selected by the managed Niri and desktop environment defaults.
 flatpak	org.gtk.Gtk3theme.adw-gtk3	theme-font	Flatpak GTK apps	Matches Flatpak GTK3 apps to the base GTK theme.
 flatpak	org.gtk.Gtk3theme.adw-gtk3-dark	theme-font	Flatpak GTK apps	Matches Flatpak GTK3 apps to the base dark GTK theme.
@@ -89,8 +91,7 @@ dnf	system-config-printer	default-app	print UI	Provides printer configuration UI
 dnf	ipp-usb	desktop-service	printer/scanner discovery	Supports driverless USB printer/scanner devices.
 dnf	avahi	desktop-service	network discovery	Provides mDNS discovery for printers and local services.
 dnf	nss-mdns	desktop-service	network discovery	Resolves mDNS hostnames.
-dnf	nautilus	default-app	file manager	Provides the default graphical file manager.
-dnf	nautilus-python	default-app	file manager context menu	Loads the Python Nautilus extensions, including the managed Copy Full Path action and the Ghostty terminal action.
+dnf	strata	default-app	file manager	Provides the default graphical file manager, folder handler, and "Show in folder" service.
 dnf	gvfs-mtp	file-integration	file manager	Enables MTP device access in Nautilus/GVFS.
 dnf	gvfs-nfs	file-integration	file manager	Enables NFS access in Nautilus/GVFS.
 dnf	gvfs-smb	file-integration	file manager	Enables SMB access in Nautilus/GVFS.

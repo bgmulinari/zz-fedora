@@ -449,7 +449,7 @@ niri	niri
 niri	niri-session
 ghostty	ghostty
 xdg-terminal-exec	xdg-terminal-exec
-nautilus	nautilus
+strata	strata
 ddcutil	ddcutil
 papers	papers
 loupe	loupe

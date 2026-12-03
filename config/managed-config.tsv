@@ -57,7 +57,6 @@ starship	~/.local/bin/zz-sync-starship-palette	product-link	backup-before-link	d
 btop	~/.config/btop/btop.conf	seed-if-missing	preserve	dotfiles/btop/.config/btop/btop.conf	btop	Seeds a user-owned btop configuration.
 btop	~/.config/btop/themes/dank.theme	seed-if-missing	preserve	templates/btop/dank.theme	btop	Seeds a fallback btop theme until DMS regenerates it.
 btop	~/.config/matugen/dms/configs/zz-btop.toml	product-link	backup-before-link	dotfiles/dms/.config/matugen/dms/configs/zz-btop.toml	btop	Links the managed btop matugen drop-in.
-nautilus	~/.local/share/nautilus-python/extensions/zz-copy-path.py	product-link	backup-before-link	dotfiles/nautilus/.local/share/nautilus-python/extensions/zz-copy-path.py	nautilus	Links the managed Nautilus extension that adds Copy Full Path to the file and folder context menu.
 nvim	~/.local/share/applications/nvim.desktop	product-link	backup-before-link	dotfiles/nvim/.local/share/applications/nvim.desktop	nvim	Links the managed terminal-editor desktop entry.
 vscode	~/.config/Code/User/settings.json	seed-if-missing	preserve	dotfiles/vscode/.config/Code/User/settings.json	code	Seeds user-owned Visual Studio Code settings.
 zed	~/.config/zed/settings.json	seed-if-missing	preserve	dotfiles/zed/.config/zed/settings.json	zed	Seeds user-owned Zed settings.
@@ -72,4 +71,5 @@ t3code-theme	~/.config/matugen/dms/configs/zz-t3code-theme.toml	product-link	bac
 t3code-theme	~/.local/bin/zz-sync-t3code-theme	product-link	backup-before-link	dotfiles/dms/.local/bin/zz-sync-t3code-theme	-	Publishes the rendered palette into T3 Code's themes directory.
 strata	~/.config/matugen/dms/configs/zz-strata-theme.toml	product-link	backup-before-link	dotfiles/dms/.config/matugen/dms/configs/zz-strata-theme.toml	strata	Renders the DMS palette as the Strata theme that open windows reload on theme changes.
 strata	~/.local/bin/zz-sync-strata-theme	product-link	backup-before-link	dotfiles/dms/.local/bin/zz-sync-strata-theme	strata	Publishes the rendered palette into Strata's themes directory by rename.
+strata-file-manager	~/.local/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service	product-link	backup-before-link	dotfiles/strata/.local/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service	strata	Lets Strata answer "Show in folder" requests from other applications through org.freedesktop.FileManager1.
 firefox-theme	~/.local/bin/zz-firefox-theme-host	product-link	backup-before-link	dotfiles/browser-theme/firefox-theme-host	-	Initializes the DMS palette on the first Firefox extension connection.

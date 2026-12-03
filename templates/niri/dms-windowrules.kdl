@@ -26,16 +26,6 @@ window-rule {
     }
 }
 
-// @id=zz-file-manager-glass @name=File manager: translucent with blur
-window-rule {
-    match app-id="^(org\\.gnome\\.Nautilus|nautilus)$"
-    opacity 0.90
-    draw-border-with-background false
-    background-effect {
-        blur true
-    }
-}
-
 // @id=zz-strata-blur @name=Strata: blur behind its translucent background
 window-rule {
     match app-id="^io\\.github\\.lgse\\.Strata$"

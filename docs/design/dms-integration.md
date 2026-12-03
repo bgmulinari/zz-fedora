@@ -295,8 +295,8 @@ with the blue accent (latte + blue in light mode).
   current palette or the `templates/t3code/dms.json` Catppuccin fallback, and
   runs `t3 theme set dms` only while no environment theme is set: clients
   reapply every `theme set`, so repeating it would undo a later choice in the app.
-- Strata follows the theme through its custom-theme directory, wired by the
-  `desktop-strata` unit. The `strata` component renders
+- Strata is the session file manager, installed by the `base-strata` unit.
+  It follows the theme through its custom-theme directory. The `strata` component renders
   `~/.cache/dms/strata-theme.toml` and its post-hook renames a copy to
   `~/.config/strata/themes/dms.toml`, which Strata watches and rereads in every
   open window. The rename matters: a Strata that starts while the selected theme
@@ -309,7 +309,7 @@ with the blue accent (latte + blue in light mode).
   Strata's own Omarchy following is not used: it reads
   `~/.local/state/omarchy/`, which only an Omarchy install provides.
 - Strata is drawn as glass like Ghostty, a translucent background with opaque
-  text, rather than Nautilus's whole-window niri opacity. The theme colors stay
+  text, rather than a whole-window niri opacity. The theme colors stay
   opaque: Strata paints them on popovers and dialogs too, which niri does not
   blur, and GTK stacks alpha through the nested layers that repaint the same
   color, so a translucent token ends up nearly opaque. Instead

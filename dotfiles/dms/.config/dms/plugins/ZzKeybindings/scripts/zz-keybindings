@@ -173,7 +173,7 @@ PRIORITY_RULES = [
     (r"zzmenu", 2),
     (r"ipc call spotlight", 3),
     (r"browser|about:blank", 4),
-    (r"file manager|nautilus", 5),
+    (r"file manager|strata", 5),
     (r"ipc call control-center", 6),
     (r"ipc call settings", 7),
     (r"ipc call clipboard", 8),
