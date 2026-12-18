@@ -25,7 +25,7 @@ for Qt/KDE apps, Adwaita Sans for normal text, and JetBrainsMono Nerd Font for m
 | Icon theme (GTK, shell) | Yaru variant nearest the accent, applied to gsettings; the shell follows at its next start | none; a theme picked in Settings > Theme also replaces Breeze for Qt, and DMS drops it after the next accent change |
 | Icon theme (Qt/KDE) | Breeze Dark in `~/.config/qt6ct/qt6ct.conf` and `kdeglobals`; not synced | change it in qt6ct |
 | T3 Code | theme `DMS`, published to `~/.t3/userdata/themes/dms.json` and selected once at install | choose another theme in T3 Code |
-| Strata | theme `DMS` under Your themes, published to `~/.config/strata/themes/dms.toml`; selected at install when Strata has no settings yet. The glass background comes from the `@import` line ZZ writes into a missing `~/.config/strata/style.css` | choose another theme in Strata Settings > Appearance; delete the `@import` line for opaque windows |
+| Strata | theme `DMS` under Your themes, published to `~/.config/strata/themes/dms.toml`; selected at install, with surface transparency turned on for the glass background, when Strata has no settings yet | choose another theme in Strata Settings > Appearance; turn off Transparency effects there for opaque windows |
 | VS Code | theme `Dynamic Base16 DankShell` (extension `danklinux.dms-theme`) | choose another theme in VS Code |
 | Zed | `DankShell Dark` / `DankShell Light` | choose another theme in Zed |
 | Firefox | Pywalfox, installed with the browser and initialized automatically on first launch | disable the extension |

@@ -1,5 +1,8 @@
 # Written by ZZ when Strata has no settings yet, then owned by Strata.
-# Selects the DMS theme that the ZZ matugen drop-in keeps current;
-# choosing another theme in Settings > Appearance replaces it.
+# Selects the DMS theme that the ZZ matugen drop-in keeps current and draws
+# the window as glass over niri's blur, at the same 0.9 as Ghostty; Settings >
+# Appearance changes either.
 mode = "theme"
 theme = "dms"
+transparency_enabled = true
+background_transparency = 10

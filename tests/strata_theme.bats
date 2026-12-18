@@ -9,7 +9,6 @@ setup() {
   FALLBACK="$ROOT_DIR/templates/strata/dms.toml"
   THEME="$TARGET_HOME/.config/strata/themes/dms.toml"
   SETTINGS="$TARGET_HOME/.config/strata/settings.toml"
-  STYLE="$TARGET_HOME/.config/strata/style.css"
   SYNC_HELPER="$ROOT_DIR/dotfiles/dms/.local/bin/zz-sync-strata-theme"
   run_cmd_as_user() {
     shift
@@ -57,7 +56,12 @@ theme_keys() {
   /usr/bin/python3 -c '
 import sys, tomllib
 settings = tomllib.load(open(sys.argv[1], "rb"))
-assert settings == {"mode": "theme", "theme": "dms"}, settings
+assert settings == {
+    "mode": "theme",
+    "theme": "dms",
+    "transparency_enabled": True,
+    "background_transparency": 10,
+}, settings
 ' "$ROOT_DIR/templates/strata/settings.toml"
 }
 
@@ -116,32 +120,10 @@ assert all(re.fullmatch("#[0-9a-f]{6}", value) for value in theme.values()), the
   assert_equal $'mode = "theme"\ntheme = "nord"' "$(<"$SETTINGS")"
 }
 
-@test "action writes a stylesheet stub that imports the product glass rules" {
-  install_strata_theme
-
-  local import
-  import="$(grep -o '^@import url("file://[^"]*");$' "$STYLE")"
-  assert_equal "@import url(\"file://$ROOT_DIR/dotfiles/strata/glass.css\");" "$import"
-  [ -f "$ROOT_DIR/dotfiles/strata/glass.css" ]
-  # GTK ignores an @import that follows any rule.
-  assert_equal "$import" "$(grep -v '^ \|^/\*' "$STYLE")"
-}
-
-@test "action keeps a stylesheet the user already has" {
-  mkdir -p "$(dirname "$STYLE")"
-  printf '.sidebar { color: red; }\n' >"$STYLE"
-
-  install_strata_theme
-
-  assert_equal '.sidebar { color: red; }' "$(<"$STYLE")"
-}
-
-@test "glass rules keep every translucent layer on the window alone" {
-  local glass="$ROOT_DIR/dotfiles/strata/glass.css"
+@test "glass look stays on the window while menus keep the opaque theme" {
   # Translucent theme colors would also reach menus and popovers, which niri
-  # does not blur; only these rules may add alpha.
+  # does not blur; only the settings seed's surface transparency adds alpha.
   refute_file_contains "$FALLBACK" 'e6"'
-  assert_equal 1 "$(grep -c 'alpha(@strata_bg' "$glass")"
   assert_file_contains "$ROOT_DIR/templates/niri/dms-windowrules.kdl" \
     'match app-id="^io\\.github\\.lgse\\.Strata$"'
 }
@@ -157,7 +139,6 @@ assert all(re.fullmatch("#[0-9a-f]{6}", value) for value in theme.values()), the
 
   [ "$status" -ne 0 ]
   [ ! -e "$SETTINGS" ]
-  [ ! -e "$STYLE" ]
 }
 
 @test "action renders the current DMS palette on a desktop that already has one" {
@@ -185,7 +166,6 @@ for key, role in re.findall(r"^(\w+) = \"\{\{colors\.(\w+)\.default\.hex\}\}\"$"
 
   [ ! -e "$THEME" ]
   [ ! -e "$SETTINGS" ]
-  [ ! -e "$STYLE" ]
   run verify_custom_action strata-theme
   [ "$status" -eq 0 ]
 }

@@ -63,7 +63,7 @@ dnf	qt6-qtimageformats	dms	DMS image previews	Adds WebP/TIFF/GIF image format su
 dnf	kf6-kimageformats	dms	DMS image previews	Adds AVIF/HEIF/JXL image format support used by DMS wallpapers and previews.
 dnf	ghostty	default-app	default terminal	Provides the default terminal used by keybindings and xdg-terminal-exec.
 action	jetbrains-mono-nerd-font	theme-font	terminal and prompt rendering	Installs the pinned Nerd Font used by Ghostty and Starship glyphs.
-action	strata-theme	theme-font	Strata	Publishes the DMS palette as the Strata theme, selects it when Strata has no settings yet, and seeds the glass stylesheet.
+action	strata-theme	theme-font	Strata	Publishes the DMS palette as the Strata theme, and selects it with surface transparency when Strata has no settings yet.
 action	desktop-cursor-theme	theme-font	Niri and graphical applications	Installs the pinned cursor theme selected by the managed Niri and desktop environment defaults.
 flatpak	org.gtk.Gtk3theme.adw-gtk3	theme-font	Flatpak GTK apps	Matches Flatpak GTK3 apps to the base GTK theme.
 flatpak	org.gtk.Gtk3theme.adw-gtk3-dark	theme-font	Flatpak GTK apps	Matches Flatpak GTK3 apps to the base dark GTK theme.

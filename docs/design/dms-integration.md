@@ -314,14 +314,11 @@ with the blue accent (latte + blue in light mode).
 - Strata is drawn as glass like Ghostty, a translucent background with opaque
   text, rather than a whole-window niri opacity. The theme colors stay
   opaque: Strata paints them on popovers and dialogs too, which niri does not
-  blur, and GTK stacks alpha through the nested layers that repaint the same
-  color, so a translucent token ends up nearly opaque. Instead
-  `dotfiles/strata/glass.css` gives the window alone `alpha(@strata_bg, 0.9)`,
-  clears the inner layers that repaint it, and leaves each pane one light
-  surface wash. Strata's only restyling hook is the user-owned
-  `~/.config/strata/style.css`, so the `strata-theme` action writes that file
-  only when it is missing, as a stub `@import` of the product rules, which then
-  update with the checkout and apply at Strata's next start. The
+  blur. Instead the settings seed turns on Strata's own surface transparency
+  (`transparency_enabled`, with `background_transparency = 10` for the same
+  0.9 as Ghostty), which scales only the background and chrome surfaces and
+  leaves text, icons, and selection fills opaque. Strata 1.4 no longer reads
+  a user `style.css` and shows a startup notice while one exists. The
   `zz-strata-blur` window rule adds niri's blur without an `opacity`.
 - GTK/libadwaita apps follow the theme through the upstream one-time
   opt-in: the `dms-gtk-theme` first-run checkpoint runs the shell's own

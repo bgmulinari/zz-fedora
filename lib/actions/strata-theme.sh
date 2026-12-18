@@ -6,11 +6,8 @@ set -Eeuo pipefail
 # window. A Strata that starts without a valid theme of the selected id swaps
 # in its fallback and saves that choice, so the selection is written only
 # after the theme has been published, and only for a Strata with no settings
-# yet: an existing settings.toml already holds the user's theme.
-#
-# The glass look is Strata's user stylesheet, the one restyling hook it reads.
-# That file is the user's, so ZZ writes it only when it is missing, as a stub
-# importing the product rules; the rules then update with the checkout.
+# yet: an existing settings.toml already holds the user's theme. The same seed
+# turns on Strata's surface transparency, the glass look over niri's blur.
 
 strata_theme_file() {
   printf '%s/.config/strata/themes/dms.toml\n' "$TARGET_HOME"
@@ -18,18 +15,6 @@ strata_theme_file() {
 
 strata_settings_file() {
   printf '%s/.config/strata/settings.toml\n' "$TARGET_HOME"
-}
-
-strata_style_file() {
-  printf '%s/.config/strata/style.css\n' "$TARGET_HOME"
-}
-
-strata_style_stub() {
-  printf '%s\n' \
-    '/* Written by ZZ when Strata had no stylesheet; yours from now on. The import' \
-    "   draws Strata as translucent glass over niri's blur. Delete it for opaque" \
-    '   windows, and put your own rules below it. */' \
-    "@import url(\"file://$ROOT_DIR/dotfiles/strata/glass.css\");"
 }
 
 # Missing means neither a file nor a dangling link the user left in place.
@@ -51,10 +36,6 @@ install_strata_theme() {
   run_cmd_as_user "$TARGET_USER" env HOME="$TARGET_HOME" \
     XDG_CACHE_HOME="$TARGET_HOME/.cache" XDG_CONFIG_HOME="$TARGET_HOME/.config" \
     /usr/bin/bash "$ROOT_DIR/dotfiles/dms/.local/bin/zz-sync-strata-theme" || return 1
-
-  if strata_user_file_missing "$(strata_style_file)"; then
-    strata_style_stub | write_user_file 0644 "$(strata_style_file)" || return 1
-  fi
 
   strata_user_file_missing "$(strata_settings_file)" || return 0
   if [[ "$DRY_RUN" -eq 0 ]]; then
