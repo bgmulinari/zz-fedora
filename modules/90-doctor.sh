@@ -271,7 +271,6 @@ module_90_doctor() {
   fi
   if doctor_dms_planned "$native_plan"; then
     doctor_warn_command dms
-    doctor_warn_command qs
     doctor_warn_user_enabled dms.service
   fi
   if doctor_plan_has_entry "$native_plan" "dux-search"; then
@@ -371,13 +370,13 @@ module_90_doctor() {
       doctor_check_contains "$niri_config_home/config.kdl" 'include "~/.zz/dotfiles/niri/.config/niri/defaults.kdl"'
     [[ "$SKIP_USER_CONFIG" -eq 1 ]] ||
       doctor_check_contains "$niri_config_home/config.kdl" 'include "dms/colors.kdl"'
-    # The Settings pages for layout, cursor, displays, and keybinds gate
-    # themselves on `dms config resolve-include` and go read-only when their
-    # fragment is not included, so the entrypoint must carry every fragment
-    # DMS regenerates.
+    # The Settings pages for layout, animations, input, cursor, displays, and
+    # keybinds gate themselves on `dms config resolve-include` and go
+    # read-only when their fragment is not included, so the entrypoint must
+    # carry every fragment DMS regenerates.
     if [[ "$SKIP_USER_CONFIG" -eq 0 ]]; then
       local fragment
-      for fragment in layout alttab binds cursor outputs windowrules wpblur; do
+      for fragment in layout alttab animations binds cursor input outputs windowrules wpblur; do
         doctor_check_contains "$niri_config_home/config.kdl" \
           "include optional=true \"dms/${fragment}.kdl\""
       done

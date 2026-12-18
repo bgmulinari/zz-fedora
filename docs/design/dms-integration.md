@@ -10,7 +10,7 @@ there are no compatibility or migration paths.
 | Component | Package | Repository |
 | --- | --- | --- |
 | Shell + CLI | `dms` (pulls `dms-cli`) | COPR `duxlabs/dms` (stable channel) |
-| Quickshell runtime | `quickshell` | COPR `duxlabs/dux-repo` |
+| Qt runtime (shell UI, greeter) | `dux-qt-runtime` | COPR `duxlabs/dux-repo` |
 | Theming engine | `matugen` | COPR `duxlabs/dux-repo` |
 | Launcher file search | `dux-search` | COPR `duxlabs/dux-repo` |
 | Audio visualizer | `cava` | Fedora / COPR `duxlabs/dux-repo` |
@@ -25,9 +25,14 @@ and data live in `dms` directories, which is what ZZ seeds and links directly.
 System metrics come from the library built into the daemon, so `dux-gop` (the
 `dgop` TUI) is optional and not installed.
 
-DMS embeds the Quickshell UI in the `dms` binary; the old
+DMS embeds its QML UI in the `dms` binary; the old
 `/usr/share/quickshell/dms` payload is not a packaging contract. At runtime
-the CLI materializes the UI under `$XDG_RUNTIME_DIR/dms-shell/`.
+the CLI materializes the UI under `$XDG_RUNTIME_DIR/dms-shell/` and runs it
+with `dms qs`, which loads `libdux-qt-runtime.so.0`. Since DMS 2.2 that
+runtime replaces Quickshell for the shell and Dux Greeter: it keeps the
+Quickshell QML API (`import Quickshell`, `Quickshell.Io`, ...), ships those
+modules under `/usr/share/dux-qt-runtime/qml/`, and makes the `quickshell`
+package unnecessary, so ZZ does not install it.
 `dms_shell_dir` resolves the active revision from the structured
 `dms doctor --json` result, which supplies both the `scripts/` appliers used
 at first login and the `Common/settings` specs used by the seed-diff tool.
@@ -39,13 +44,11 @@ an `excludepkgs` list on the source's own catalog TOML, compiled into
 migration updates the ownership rule together with the source definition:
 
 - `catalog/sources/terra/terra.toml` excludes
-  `quickshell,quickshell-git,noctalia-qs,matugen,dgop,dux-gop,danksearch,dux-search,dms,dms-cli,dms-greeter,dux-greeter`
-  so the DMS stack always resolves from the Dux Labs COPRs (Terra also
-  packages quickshell, and its `noctalia-qs` declares
-  `Provides: quickshell`, which the solver would otherwise accept for the
-  dms RPM's `(quickshell or quickshell-git)` dependency). `base-dms` also
-  names `quickshell` explicitly so the real package is installed rather
-  than trusting provider resolution of that boolean dependency.
+  `dux-qt-runtime*,matugen,dgop,dux-gop,danksearch,dux-search,dms,dms-cli,dms-greeter,dux-greeter`
+  so the DMS stack always resolves from the Dux Labs COPRs. `base-dms` also
+  names `dux-qt-runtime` explicitly: the dms RPM depends on the boolean
+  `(dux-qt-runtime or dux-qt-runtime-git)`, and naming the stable package
+  keeps dnf from settling on the `-git` snapshot build.
 - `catalog/sources/copr/duxlabs-dux-repo.toml` and
   `catalog/sources/terra/terra.toml` both exclude
   `ghostty*,libghostty-vt*`, so the `scottames/ghostty` COPR always owns
@@ -90,7 +93,7 @@ login the binding legitimately does not exist yet.
 
 The niri entrypoint includes every fragment DMS regenerates under
 `~/.config/niri/dms/` — `dms/colors.kdl` (matugen), plus optional
-`dms/layout.kdl`, `dms/alttab.kdl`, `dms/binds-next.kdl`, `dms/binds.kdl`,
+`dms/layout.kdl`, `dms/alttab.kdl`, `dms/animations.kdl`, `dms/binds.kdl`,
 `dms/cursor.kdl`,
 `dms/input.kdl`, `dms/outputs.kdl`, `dms/windowrules.kdl`, and
 `dms/wpblur.kdl` — because
@@ -111,11 +114,11 @@ seed pins `keyboardNumlock = true` and `focusFollowsMouse = 1`, so moving
 ownership keeps ZZ's defaults; DMS writes the latter with
 `max-scroll-amount="0%"`, so hover focus does not scroll the view.
 
-`dms/binds-next.kdl` holds the binds that depend on the niri version, which DMS
-rewrites to suit the installed niri: its Keyboard Shortcuts cheat sheet on
-`Mod+Shift+/` and, on niri after 26.04, a tap of `Mod` for the overview. The
-entrypoint includes it above `dms/binds.kdl`, where `dms doctor` expects it, so
-a bind in `dms/binds.kdl` still wins.
+`dms/animations.kdl` carries the Settings → Animations style. DMS leaves it
+empty until a style is picked, so ZZ's `cfg/animation.kdl` applies by default;
+the entrypoint includes it after `defaults.kdl`, so a picked style wins. DMS
+2.2 dropped the separate version-dependent `dms/binds-next.kdl`: its binds live
+in `dms/binds.kdl`, which ZZ seeds.
 
 `dms/binds.kdl` is the *only* niri file the Settings → Keyboard Shortcuts page
 reads. `dms keybinds show niri` parses that fragment alone, so binds kept
@@ -633,8 +636,8 @@ Shipped plugins:
   - The seeds enable it and place it before the agent usage pill.
     `tests/github_plugin.bats` tests its logic library (`GitHubLogic.js`)
     directly under Node, and its data layer (`GitHubData.qml`) in a
-    headless Quickshell with `gh` scripted (`tests/support/github_data`,
-    skipped where Quickshell is not installed).
+    headless `dms qs` runtime with `gh` scripted (`tests/support/github_data`,
+    skipped where `dms` is not installed).
 
 - **Proton manager** (`protonManager`, unit
   `gaming-proton-manager`, component `dms-plugin-proton-manager`)

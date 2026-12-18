@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Sync the DMS, Quickshell, and plugin-registry reference checkouts to the
+# Sync the DMS, dux-qt-runtime, and plugin-registry reference checkouts to the
 # versions installed on this machine, through the reference-github-repos skill.
 #
-# Usage: sync_refs.sh [--dms <ref>] [--quickshell <ref>] [--registry <ref>] [--no-registry]
+# Usage: sync_refs.sh [--dms <ref>] [--runtime <ref>] [--registry <ref>] [--no-registry]
 #
-# Without arguments the DMS tag comes from `dms version` (v2.1.0 -> v2.1.0) and
-# the Quickshell commit from `qs --version` ("revision <sha>"). The registry has
+# Without arguments the DMS tag comes from `dms version` (v2.2.0 -> v2.2.0) and
+# the runtime tag from `dms qs --version` ("revision v0.4.86"). The registry has
 # no installed counterpart and tracks master unless overridden.
 set -Eeuo pipefail
 
@@ -13,14 +13,14 @@ SYNC_SCRIPT="${ZZ_REF_SYNC_SCRIPT:-$HOME/.codex/skills/reference-github-repos/sc
 REF_ROOT="${ZZ_REF_ROOT:-/files/dev/ref-repos}"
 
 dms_ref=""
-qs_ref=""
+runtime_ref=""
 registry_ref="master"
 with_registry=1
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dms) dms_ref="$2"; shift 2 ;;
-    --quickshell) qs_ref="$2"; shift 2 ;;
+    --runtime) runtime_ref="$2"; shift 2 ;;
     --registry) registry_ref="$2"; shift 2 ;;
     --no-registry) with_registry=0; shift ;;
     -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
@@ -33,7 +33,7 @@ done
 
 if [[ -z "$dms_ref" ]]; then
   if command -v dms >/dev/null 2>&1; then
-    # "dms v2.1.0" -> "v2.1.0"; upstream tags carry the v prefix.
+    # "dms v2.2.0" -> "v2.2.0"; upstream tags carry the v prefix.
     dms_ref="$(dms version 2>/dev/null | awk 'NR==1 {print $NF}')"
     [[ "$dms_ref" == v* ]] || dms_ref="v$dms_ref"
   fi
@@ -41,13 +41,14 @@ if [[ -z "$dms_ref" ]]; then
     { printf 'dms is not installed; pass --dms <tag>\n' >&2; exit 1; }
 fi
 
-if [[ -z "$qs_ref" ]]; then
-  if command -v qs >/dev/null 2>&1; then
-    # "Quickshell 0.3.1 (revision 2d3b3e9c..., distributed by ...)"
-    qs_ref="$(qs --version 2>/dev/null | sed -n 's/.*revision \([0-9a-f]\{7,40\}\).*/\1/p' | head -n1)"
+if [[ -z "$runtime_ref" ]]; then
+  if command -v dms >/dev/null 2>&1; then
+    # "Quickshell 0.4.86 (revision v0.4.86, distributed by ...)": dux-qt-runtime
+    # keeps Quickshell's version banner; the revision is its release tag.
+    runtime_ref="$(dms qs --version 2>/dev/null | sed -n 's/.*revision \([^,) ]\{1,\}\).*/\1/p' | head -n1)"
   fi
-  [[ -n "$qs_ref" ]] ||
-    { printf 'could not read the Quickshell revision; pass --quickshell <commit>\n' >&2; exit 1; }
+  [[ -n "$runtime_ref" ]] ||
+    { printf 'could not read the dux-qt-runtime revision; pass --runtime <tag>\n' >&2; exit 1; }
 fi
 
 sync() {
@@ -57,7 +58,7 @@ sync() {
 }
 
 sync duxlabs-dev/dux-shell "$dms_ref"
-sync quickshell-mirror/quickshell "$qs_ref"
+sync duxlabs-dev/dux-qt-runtime "$runtime_ref"
 
 # Proc.runCommand, most qs.DCommon.Widgets components, and the shared services live in
 # the dux-qml-common submodule, which a shallow reference clone does not
@@ -87,7 +88,7 @@ cat <<EOF
 Reference checkouts:
   DMS         $dms_dir
   Common      $REF_ROOT/duxlabs-dev/dux-qml-common  (Proc, qs.DCommon.Widgets, shared services)
-  Quickshell  $REF_ROOT/quickshell-mirror/quickshell
+  Runtime     $REF_ROOT/duxlabs-dev/dux-qt-runtime  (Quickshell-compatible QML types)
   Registry    $REF_ROOT/duxlabs-dev/dux-plugin-registry
 Upstream plugin skill:
   $dms_dir/.agents/skills/dms-plugin-dev/SKILL.md

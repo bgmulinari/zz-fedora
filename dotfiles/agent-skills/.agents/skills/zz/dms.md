@@ -3,7 +3,7 @@
 Read this before changing the bar, launcher, notifications, lock screen, idle behavior,
 control center, or anything under `~/.config/dms/`.
 
-Dux Shell runs as one long-lived Quickshell process (`dms.service`, bound to
+Dux Shell runs as one long-lived `dms` process (`dms.service`, bound to
 the Niri session). It owns the bar (DBar), launcher (spotlight), notification
 daemon, lock screen, OSD, control center, clipboard history, and the Settings UI, and
 it regenerates the `~/.config/niri/dms/*.kdl` fragments and theme outputs.

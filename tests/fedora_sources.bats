@@ -26,7 +26,7 @@ setup() {
   # Enabling Terra must leave the repository's shipped package and metadata
   # signature verification untouched.
   [[ "$output" != *"repo_gpgcheck="* ]]
-  assert_contains "$output" "root:dnf config-manager setopt terra.excludepkgs=quickshell,quickshell-git,noctalia-qs,matugen,dgop,dux-gop,danksearch,dux-search,dms,dms-cli,dms-greeter,dux-greeter,ghostty*,libghostty-vt*"
+  assert_contains "$output" "root:dnf config-manager setopt terra.excludepkgs=dux-qt-runtime*,matugen,dgop,dux-gop,danksearch,dux-search,dms,dms-cli,dms-greeter,dux-greeter,ghostty*,libghostty-vt*"
 }
 
 @test "dux-repo COPR and dependency aliases cannot replace the COPR Ghostty" {

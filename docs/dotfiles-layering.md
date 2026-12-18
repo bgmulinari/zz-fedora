@@ -155,7 +155,8 @@ crash notification hands the agent the facts and points at the skill, so the
 investigation is edited in one place and works with whichever agent is the
 default. The shipped `create-dms-plugin` skill is for a plugin the user writes
 for their own desktop: it points the agent at the installed shell's own plugin
-guide, schema, and examples under `/usr/share/quickshell/dms/`, adds the
+guide, schema, and examples in the shell source the `dms` binary unpacks under
+`$XDG_RUNTIME_DIR/dms-shell/`, adds the
 ZZ-specific conventions, and stops short of shipping the plugin with ZZ, which
 stays in the repository task guide. All three are always linked; only the
 watcher service behind the crash notifications is an optional choice.

@@ -598,13 +598,14 @@ setup() {
   assert_file_contains "$config" 'include optional=true "dms/binds.kdl"'
   refute_file_contains "$config" '"./dms/'
   local fragment
-  for fragment in layout alttab binds-next binds cursor input outputs windowrules wpblur; do
+  for fragment in layout alttab animations binds cursor input outputs windowrules wpblur; do
     assert_file_contains "$config" "include optional=true \"dms/${fragment}.kdl\""
   done
   assert_file_contains "$config" 'include "dms/colors.kdl"'
-  # A bind in dms/binds.kdl has to beat the version-dependent DMS defaults.
-  [ "$(grep -n '"dms/binds-next.kdl"' "$config" | cut -d: -f1)" -lt \
-    "$(grep -n '"dms/binds.kdl"' "$config" | cut -d: -f1)" ]
+  # An animation style picked in DMS Settings has to beat the product
+  # animations in cfg/animation.kdl, which load through defaults.kdl.
+  [ "$(grep -n 'defaults.kdl"' "$config" | cut -d: -f1)" -lt \
+    "$(grep -n '"dms/animations.kdl"' "$config" | cut -d: -f1)" ]
 
   # DMS owns device input settings. Product-only behavior stays in the
   # earlier cfg/input.kdl layer, where it cannot prevent a DMS toggle from
@@ -676,7 +677,11 @@ EOF
   assert_equal "0" "$(jq -r '.fixedRadius' "$settings")"
   assert_equal "sth" "$(jq -r '.widgetBackgroundColor' "$settings")"
   assert_equal "false" "$(jq -r 'has("showDock")' "$settings")"
-  assert_equal "true" "$(jq -r '.dockConfigs[0].smartAutoHide' "$settings")"
+  # DMS 2.2 turns a new dock on; the managed desktop keeps it off.
+  assert_equal "false" "$(jq -r '.dockConfigs[0].enabled' "$settings")"
+  # CPU and memory sit on the bar as sysmon widgets, the 2.2 form: the seed
+  # carries no configVersion, so DMS would not convert the older ids.
+  assert_equal '["cpu","memory"]' "$(jq -c '[.barConfigs[0].rightWidgets[] | objects | select(.id == "sysmon").metrics[0].device]' "$settings")"
   # Bar widget options live on the widget's entry in the bar.
   assert_equal "true" "$(jq -r '.barConfigs[0].leftWidgets[] | objects | select(.id == "workspaceSwitcher").showWorkspaceIndex' "$settings")"
   assert_equal "cards" "$(jq -r '.barConfigs[0].leftWidgets[] | objects | select(.id == "workspaceSwitcher").workspaceIndicatorStyle' "$settings")"

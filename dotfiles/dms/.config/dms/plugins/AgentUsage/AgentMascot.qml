@@ -27,7 +27,7 @@ Canvas {
     property real pointerX: 0
     property real pointerY: 0
 
-    readonly property bool animated: active && Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
+    readonly property bool animated: active && !Theme.reduceMotion
 
     // Room above the companion's head for what they play with.
     implicitHeight: 80

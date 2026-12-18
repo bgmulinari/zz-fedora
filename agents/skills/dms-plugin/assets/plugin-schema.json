@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://duxlabs.dev/schemas/plugin.json",
-  "title": "Dux Shell Plugin Manifest",
-  "description": "Schema for Dux Shell plugin.json manifest files",
+  "title": "Dux Modular Shell Plugin Manifest",
+  "description": "Schema for Dux Modular Shell plugin.json manifest files",
   "type": "object",
   "required": [
     "id",
@@ -161,6 +161,10 @@
     "trigger": {
       "type": "string",
       "description": "Trigger string for launcher activation (required for launcher type)"
+    },
+    "launcherSection": {
+      "type": "boolean",
+      "description": "Launcher plugin also provides a live section of cards in the launcher (not the app drawer) via getSectionItems(query)"
     },
     "icon": {
       "type": "string",

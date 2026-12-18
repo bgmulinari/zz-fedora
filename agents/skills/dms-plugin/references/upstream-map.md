@@ -6,7 +6,8 @@ Paths are relative to the checkouts synced by `scripts/sync_refs.sh`:
 - `COMMON=/files/dev/ref-repos/duxlabs-dev/dux-qml-common` (the `dux-qml-common`
   submodule, synced at the commit the DMS tree pins; the shallow DMS clone leaves
   `$DMS/dux-qml-common/` empty)
-- `QS=/files/dev/ref-repos/quickshell-mirror/quickshell` (commit from `qs --version`)
+- `QS=/files/dev/ref-repos/duxlabs-dev/dux-qt-runtime` (tag from `dms qs --version`;
+  the Qt runtime DMS 2.2 runs on, which keeps the Quickshell QML API)
 - `REG=/files/dev/ref-repos/duxlabs-dev/dux-plugin-registry` (master)
 
 Treat every path as read-only. Use `rg`, `sed -n`, `git -C ... log`; never build,
@@ -80,7 +81,7 @@ does not exist.
 | Shell IPC surface (`dms ipc ...`) | `$DMS/quickshell/DMSShellIPC.qml`, plus each `IpcHandler` in the services |
 | Go side of plugin install/registry commands | `$DMS/core/internal/plugins/`, `$DMS/core/internal/server/plugins/` |
 
-## Quickshell runtime types
+## Runtime types (dux-qt-runtime, Quickshell API)
 
 | Type | File |
 | --- | --- |

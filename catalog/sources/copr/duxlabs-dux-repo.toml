@@ -3,9 +3,9 @@ kind = "copr"
 label = "COPR: duxlabs/dux-repo"
 project = "duxlabs/dux-repo"
 required = true
-description = "Dux Labs ecosystem Fedora COPR (quickshell, matugen, dux-search, dux-greeter, qt6ct-kde)"
+description = "Dux Labs ecosystem Fedora COPR (dux-qt-runtime, matugen, dux-search, dux-greeter, qt6ct-kde)"
 gpg_policy = "copr-plugin"
-reason = "Provides quickshell, matugen, dux-search, Dux Greeter, and qt6ct-kde for the required base desktop"
+reason = "Provides dux-qt-runtime, matugen, dux-search, Dux Greeter, and qt6ct-kde for the required base desktop"
 # The dux-repo COPR also builds Ghostty; the scottames/ghostty COPR owns it
 # here, so keep this COPR from ever shadowing it.
 excludepkgs = ["ghostty*", "libghostty-vt*"]

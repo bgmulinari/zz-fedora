@@ -106,9 +106,10 @@ shipped_skill_names() {
 
 @test "the plugin authoring skill answers from the installed shell and stays out of the repository" {
   local skill="$ROOT_DIR/$SKILLS_ROOT/create-dms-plugin/SKILL.md"
-  # The installed package carries the guide, schema, and examples for the exact
+  # The running shell carries the guide, schema, and examples for the exact
   # release the plugin loads into; the skill points there instead of at memory.
-  assert_file_contains "$skill" "/usr/share/quickshell/dms/"
+  assert_file_contains "$skill" "dms-shell/<revision>/"
+  assert_file_contains "$skill" "dms doctor --json"
   assert_file_contains "$skill" "PLUGINS/README.md"
   assert_file_contains "$skill" "dms ipc call plugin-scan"
   assert_file_contains "$skill" "~/.config/dms/plugins/"

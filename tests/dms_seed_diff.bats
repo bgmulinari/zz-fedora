@@ -203,19 +203,19 @@ PY
 
 @test "a key with a computed default compares only the fields the seed pins" {
   seed_diff_fixture
-  write_live '{"dockConfigs":[{"id":"dock","name":"Dock","smartAutoHide":false,"iconSize":50}]}'
+  write_live '{"dockConfigs":[{"id":"dock","name":"Dock","enabled":true,"iconSize":50}]}'
 
   run seed_diff --json
 
   [ "$status" -eq 1 ]
   assert_contains "$output" "only seeded fields compared, DMS computes the defaults of: dockConfigs"
-  assert_contains "$output" "dockConfigs[0].smartAutoHide"
+  assert_contains "$output" "dockConfigs[0].enabled"
   refute_contains "$output" "iconSize"
 
-  run seed_diff --apply 'dockConfigs[0].smartAutoHide'
+  run seed_diff --apply 'dockConfigs[0].enabled'
   [ "$status" -eq 0 ]
-  assert_equal "false" \
-    "$(jq -r '.dockConfigs[0].smartAutoHide' "$FIX/root/templates/dms/settings-seed.json")"
+  assert_equal "true" \
+    "$(jq -r '.dockConfigs[0].enabled' "$FIX/root/templates/dms/settings-seed.json")"
 }
 
 @test "a custom launcher logo is not reported or promoted with its widget list" {

@@ -3,7 +3,7 @@
 This reference describes the repository side: where the plugin lives, how the
 installer delivers it, how the catalog selects it, how to enable it by default, and
 how to test and document it. Facts below were read from the ZZ checkout and the DMS
-v2.1.0 source (`quickshell/Services/PluginService.qml`, `quickshell/Common/SettingsData.qml`).
+v2.2.0 source (`quickshell/Services/PluginService.qml`, `quickshell/Common/SettingsData.qml`).
 
 ## Contents
 

@@ -624,7 +624,7 @@ and `GitHubMarkdown.js` reads the bodies; both are tested directly under
 Node (`tests/github_plugin.bats`). `GitHubEmoji.js` maps GitHub's emoji
 shortcodes to their characters (`tests/support/github_emoji.js`
 regenerates it from `gh api emojis`). `GitHubData.qml` asks gh and keeps
-the answers; the same tests run it in a headless Quickshell with gh
+the answers; the same tests run it in a headless `dms qs` with gh
 scripted (`tests/support/github_data`), answers in any order.
 `GitHubDaemon.qml` owns it, the background polls, the desktop
 notifications, the automations, and the windows; `GitHubWidget.qml` is a bar's mark, menu,

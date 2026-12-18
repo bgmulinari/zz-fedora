@@ -27,14 +27,16 @@ need_node() {
   fi
 }
 
-# Quickshell runs the data layer's tests; it comes with the desktop, which a
-# build or test host may not have.
+# The shell's own runtime (`dms qs`, dux-qt-runtime with the Quickshell QML
+# API) runs the QML tests; it comes with the desktop, which a build or test
+# host may not have.
 need_qs() {
-  command -v qs >/dev/null 2>&1 || skip "Quickshell (qs) is not installed"
+  command -v dms >/dev/null 2>&1 && dms qs --version >/dev/null 2>&1 ||
+    skip "the DMS runtime (dms qs) is not installed"
 }
 
 # Runs a scenario (stdin: the body of run(data, toasts)) against the
-# plugin's data layer (GitHubData) in a headless Quickshell with gh scripted
+# plugin's data layer (GitHubData) in a headless `dms qs` with gh scripted
 # (tests/support/github_data), and prints what it returns as JSON.
 github_data() {
   local dir="$BATS_TEST_TMPDIR/github-data" runtime="$BATS_TEST_TMPDIR/runtime" log
@@ -49,7 +51,7 @@ github_data() {
     printf '\n}\n'
   } >"$dir/scenario.js"
   # The scenario quits the shell itself; a timeout or a crash fails.
-  if ! log="$(QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR="$runtime" timeout 30 qs -p "$dir" 2>&1)" || ! grep -q 'RESULT ' <<<"$log"; then
+  if ! log="$(QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR="$runtime" timeout 30 dms qs -p "$dir" 2>&1)" || ! grep -q 'RESULT ' <<<"$log"; then
     printf '%s\n' "$log" >&2
     return 1
   fi
@@ -57,7 +59,7 @@ github_data() {
 }
 
 # Runs a scenario (stdin: the body of run(root)) against the plugin's views
-# in a headless Quickshell, the shell's theme and widgets stood in for
+# in a headless `dms qs`, the shell's theme and widgets stood in for
 # (tests/support/github_views), and prints what it returns as JSON.
 github_views() {
   local dir="$BATS_TEST_TMPDIR/github-views" log
@@ -69,7 +71,7 @@ github_views() {
     cat
     printf '\n}\n'
   } >"$dir/scenario.js"
-  if ! log="$(QT_QPA_PLATFORM=offscreen timeout 30 qs -p "$dir" 2>&1)" || ! grep -q 'RESULT ' <<<"$log"; then
+  if ! log="$(QT_QPA_PLATFORM=offscreen timeout 30 dms qs -p "$dir" 2>&1)" || ! grep -q 'RESULT ' <<<"$log"; then
     printf '%s\n' "$log" >&2
     return 1
   fi
@@ -2275,7 +2277,7 @@ ShellRoot {
     }
 }
 EOF
-  log="$(QT_QPA_PLATFORM=offscreen timeout 30 qs -p "$dir" 2>&1)" || true
+  log="$(QT_QPA_PLATFORM=offscreen timeout 30 dms qs -p "$dir" 2>&1)" || true
   if grep -q 'MISSING' <<<"$log"; then
     skip "KDE's syntax highlighting module is not installed"
   fi

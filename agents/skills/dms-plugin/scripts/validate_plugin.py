@@ -4,7 +4,7 @@
 Usage: validate_plugin.py <plugin-dir> [<plugin-dir> ...] [--schema <plugin-schema.json>]
 
 Checks each directory's plugin.json against the rules of the upstream JSON
-schema (DMS v2.1.0, bundled next to this script under assets/) and then the
+schema (DMS v2.2.0, bundled next to this script under assets/) and then the
 layout mistakes the schema cannot express: referenced QML files that do not
 exist, a settings component whose pluginId differs from the manifest id, a
 widget or daemon component without the injected popoutService property, a

@@ -4,7 +4,7 @@ description: >
   Create, wire, validate, and live-test Dux Shell (DMS) plugins that ship with
   the ZZ Fedora bootstrapper repository: scaffold the plugin under dotfiles/dms
   from the version-matched upstream templates, write the QML against the installed DMS
-  and Quickshell API, add the managed-config product-link row, the catalog unit (or base
+  and its Quickshell-compatible runtime API, add the managed-config product-link row, the catalog unit (or base
   attachment), optional enable-by-default seeds, Bats tests, and docs, then validate
   plugin.json and load it through `dms ipc plugin-scan`. Use this whenever the user
   mentions a DMS plugin, a DankBar widget or pill, a launcher/daemon/desktop plugin, a
@@ -12,10 +12,10 @@ description: >
   Control Center tile, or asks how ZZ should package something for its shell, even if
   they never say the word "plugin". Also use it to modify or debug a plugin that ZZ
   already ships.
-compatibility: Claude Code on the ZZ development machine (dms and qs installed, reference checkouts under /files/dev/ref-repos)
+compatibility: Claude Code on the ZZ development machine (dms installed, reference checkouts under /files/dev/ref-repos)
 metadata:
   domain: zz-fedora-bootstrapper
-  upstream: duxlabs-dev/dux-shell, quickshell-mirror/quickshell
+  upstream: duxlabs-dev/dux-shell, duxlabs-dev/dux-qt-runtime
 ---
 
 # ZZ DMS plugin creator
@@ -34,7 +34,7 @@ Three layers, each with its own contract:
 | --- | --- | --- |
 | Plugin API (manifest, QML, services, theme) | Installed DMS release | upstream skill in the reference checkout (Step 0) |
 | Shipping it with ZZ (paths, catalog, seeds, tests, docs) | this repository's rules | [references/zz-wiring.md](references/zz-wiring.md) |
-| Runtime (Process, FileView, sockets) | Installed Quickshell revision | `src/io/*.hpp` in the quickshell reference checkout |
+| Runtime (Process, FileView, sockets) | Installed dux-qt-runtime release | `src/io/*.hpp` in the dux-qt-runtime reference checkout |
 
 Read `CLAUDE.md` at the repository root before touching anything; it defines the invariants this
 skill relies on (catalog contracts, managed-config rules, no migrations).
@@ -48,9 +48,9 @@ installed rather than from memory or a default branch:
 bash agents/skills/dms-plugin/scripts/sync_refs.sh
 ```
 
-It reads `dms version` and `qs --version`, syncs the matching DMS tag, the
+It reads `dms version` and `dms qs --version`, syncs the matching DMS tag, the
 `dux-qml-common` submodule at the commit DMS pins (that is where `Proc.runCommand`,
-`Theme`, and the `qs.DCommon.Widgets` components are implemented), the Quickshell commit, and
+`Theme`, and the `qs.DCommon.Widgets` components are implemented), the dux-qt-runtime tag, and
 the plugin registry through the `reference-github-repos` skill, and prints the
 checkout paths. Then load the upstream plugin skill from that checkout; it is the
 authoritative API guide and this skill deliberately does not duplicate it:
@@ -139,8 +139,9 @@ Follow the upstream skill for the QML. The ZZ-specific rules on top of it:
   callback per id, and a bar widget is instantiated once per monitor and section, so
   a fixed id means only the last instance ever updates. Build the id from a
   per-instance random suffix and call `Proc.release(id)` in `Component.onDestruction`.
-- **Runtime types come from the installed Quickshell.** Check `Process`,
-  `StdioCollector`, and `FileView` signatures in the quickshell checkout's
+- **Runtime types come from the installed dux-qt-runtime.** DMS 2.2 replaced
+  Quickshell with it but kept the `Quickshell` QML modules. Check `Process`,
+  `StdioCollector`, and `FileView` signatures in the dux-qt-runtime checkout's
   `src/io/process.hpp` and `src/io/fileview.hpp` rather than guessing property names.
 - **Guides describe intent; the QML decides.** When a guide example matters (launcher
   context menus, popout injection, item fields), confirm it against the shell source
@@ -291,9 +292,9 @@ installer will recreate it from the managed-config row.
 
 ## Files in this skill
 
-- `scripts/sync_refs.sh`: sync DMS, Quickshell, and registry checkouts to the installed versions.
+- `scripts/sync_refs.sh`: sync DMS, dux-qt-runtime, and registry checkouts to the installed versions.
 - `scripts/scaffold_plugin.sh`: create a plugin directory from the upstream templates and print the wiring snippets.
 - `scripts/validate_plugin.py`: stdlib manifest and layout validator.
-- `assets/plugin-schema.json`: upstream `plugin.json` schema snapshot (DMS v2.1.0).
+- `assets/plugin-schema.json`: upstream `plugin.json` schema snapshot (DMS v2.2.0).
 - `references/zz-wiring.md`: repository wiring, seeds, tests, docs, and verification commands.
 - `references/upstream-map.md`: where each upstream answer lives in the reference checkouts.

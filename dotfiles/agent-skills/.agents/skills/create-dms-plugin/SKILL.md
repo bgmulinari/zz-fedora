@@ -4,7 +4,7 @@ description: >
   Write, modify, or debug a Dux Shell (DMS) plugin of the user's own on a ZZ
   Fedora desktop: a bar widget or pill, a launcher search, a background daemon, a
   desktop widget, or a Control Center tile, in QML against the installed DMS and
-  Quickshell. Use when the user wants to build or change a plugin under
+  its Qt runtime. Use when the user wants to build or change a plugin under
   ~/.config/dms/plugins/, asks about the DMS plugin API, plugin.json,
   PluginService, popouts, or why a plugin fails to load. Installing plugins from the
   registry belongs to the zz skill; shipping a plugin with ZZ itself is repository
@@ -33,11 +33,16 @@ edit the linked one.
 ## Answer from the installed shell
 
 The plugin API changes between DMS releases (`dms version` prints the installed one),
-so read the installed shell's own files rather than online docs or memory. The
-running shell's source is under `/usr/share/quickshell/dms/` and is by construction
-the version the plugin will load into:
+so read the installed shell's own files rather than online docs or memory. The `dms`
+binary carries the shell's source and unpacks it under
+`$XDG_RUNTIME_DIR/dms-shell/<revision>/` when it starts, so that tree is by
+construction the version the plugin will load into. Ask DMS where it is:
 
-| Question | File under `/usr/share/quickshell/dms/` |
+```bash
+shell_dir="$(dms doctor --json | jq -r '.results[] | select(.category == "Installation" and .name == "DMS Configuration") | .details')"
+```
+
+| Question | File under `$shell_dir` |
 | --- | --- |
 | The full plugin guide: types, manifest, settings, persistence, startup checks, translations, "Creating a Plugin" | `PLUGINS/README.md` |
 | Manifest schema | `PLUGINS/plugin-schema.json` |
@@ -52,14 +57,17 @@ The upstream repository also carries an agent skill with per-type guides
 and the examples leave a question open, clone the matching tag and read it:
 
 ```bash
-tag="$(dms version | awk 'NR==1 {print $NF}')"   # "dms v2.1.0" -> v1.6.1
+tag="$(dms version | awk 'NR==1 {print $NF}')"   # "dms v2.2.0" -> v2.2.0
 git clone --depth 1 --branch "$tag" https://github.com/duxlabs-dev/dux-shell.git \
   "${XDG_CACHE_HOME:-$HOME/.cache}/zz-fedora/dux-shell"
 ```
 
-Runtime types (`Process`, `FileView`, `Socket`) come from Quickshell; `qs --version`
-prints the installed revision, and the property list that revision supports is the
-one to trust when the online documentation describes a newer release.
+Runtime types (`Process`, `FileView`, `Socket`) come from dux-qt-runtime, the Qt
+runtime DMS runs on. It keeps Quickshell's QML API (`import Quickshell`,
+`Quickshell.Io`), so Quickshell documentation mostly applies, but the installed
+runtime is the one to trust: `dms qs --version` prints its release, and the matching
+tag of https://github.com/duxlabs-dev/dux-qt-runtime has the property lists under
+`src/io/`.
 
 ## Specific to a ZZ desktop
 
