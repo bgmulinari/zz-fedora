@@ -370,7 +370,9 @@ assert_all_bundles_reachable() {
   refute_plan_has "$PLAN_DIR/packages/dnf.pkgs" "qt6ct-kde"
   refute_plan_has "$PLAN_DIR/flatpak/apps.flatpaks" "org.gtk.Gtk3theme.adw-gtk3"
   refute_plan_has "$PLAN_DIR/files/managed-files.list" "~/.config/xdg-desktop-portal/niri-portals.conf"
-  # The existing desktop keeps its own "Show in folder" provider.
+  # The existing desktop keeps its own file chooser and "Show in folder" provider.
+  refute_plan_has "$PLAN_DIR/files/managed-files.list" "~/.local/share/xdg-desktop-portal/portals/strata.portal"
+  refute_plan_has "$PLAN_DIR/files/managed-files.list" "~/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.strata.service"
   refute_plan_has "$PLAN_DIR/files/managed-files.list" "~/.local/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service"
 }
 

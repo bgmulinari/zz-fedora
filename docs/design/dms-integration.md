@@ -320,6 +320,20 @@ with the blue accent (latte + blue in light mode).
   leaves text, icons, and selection fills opaque. Strata 1.4 no longer reads
   a user `style.css` and shows a startup notice while one exists. The
   `zz-strata-blur` window rule adds niri's blur without an `opacity`.
+- Strata also serves the portal file chooser, so Open and Save dialogs match the
+  file manager. `niri-portals.conf` prefers `strata;gtk;`, and GTK takes over
+  when Strata's `.portal` file is absent. The `strata-file-manager` component
+  links that file and its D-Bus service into `~/.local/share`, the only place
+  Strata looks when it decides whether its chooser is configured. The dialogs
+  use their own app ID, `io.github.lgse.Strata.FileChooser`, which the
+  `zz-strata-blur` rule also matches; niri floats them without a rule.
+  Strata's chooser lists local files only, so unmounted GVfs locations such as
+  `smb://` and `mtp://` are not offered in it. The portal reads its preferences
+  at startup, so a changed default applies from the next login. Restore default
+  in Strata's settings removes only the links, which the next ZZ update
+  recreates; to keep another chooser, copy `/etc/xdg/xdg-desktop-portal/niri-portals.conf`
+  to `~/.config/xdg-desktop-portal/niri-portals.conf` and change its
+  `FileChooser` line.
 - GTK/libadwaita apps follow the theme through the upstream one-time
   opt-in: the `dms-gtk-theme` first-run checkpoint runs the shell's own
   `scripts/gtk.sh apply` (what the Settings "Apply GTK Colors" button

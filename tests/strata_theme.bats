@@ -45,6 +45,20 @@ theme_keys() {
   assert_file_contains "$PLAN_DIR/base-rationale.tsv" $'source\tcopr:@lgse/strata\tbase-strata'
 }
 
+@test "Strata serves the portal file chooser with GTK as the fallback" {
+  local share="$ROOT_DIR/dotfiles/strata/.local/share"
+  local name="org.freedesktop.impl.portal.desktop.strata"
+  source_modules
+  build_test_plan
+  assert_plan_has "$PLAN_DIR/files/managed-files.list" "~/.local/share/xdg-desktop-portal/portals/strata.portal"
+  assert_plan_has "$PLAN_DIR/files/managed-files.list" "~/.local/share/dbus-1/services/$name.service"
+  assert_file_contains "$ROOT_DIR/dotfiles/portals/.config/xdg-desktop-portal/niri-portals.conf" \
+    "org.freedesktop.impl.portal.FileChooser=strata;gtk;"
+  assert_file_contains "$share/xdg-desktop-portal/portals/strata.portal" "DBusName=$name"
+  assert_file_contains "$share/dbus-1/services/$name.service" "Name=$name"
+  assert_file_contains "$share/dbus-1/services/$name.service" "Exec=/usr/bin/strata --portal"
+}
+
 @test "Strata theme is wired through the matugen drop-in and its sync helper" {
   assert_file_contains "$ROOT_DIR/config/managed-config.tsv" \
     $'~/.config/matugen/dms/configs/zz-strata-theme.toml\tproduct-link'
@@ -125,7 +139,7 @@ assert all(re.fullmatch("#[0-9a-f]{6}", value) for value in theme.values()), the
   # does not blur; only the settings seed's surface transparency adds alpha.
   refute_file_contains "$FALLBACK" 'e6"'
   assert_file_contains "$ROOT_DIR/templates/niri/dms-windowrules.kdl" \
-    'match app-id="^io\\.github\\.lgse\\.Strata$"'
+    'match app-id="^io\\.github\\.lgse\\.Strata(\\.FileChooser)?$"'
 }
 
 @test "action selects nothing when the theme could not be published" {

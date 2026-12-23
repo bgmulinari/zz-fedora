@@ -283,7 +283,7 @@ module_90_doctor() {
     doctor_check_dir_has_files "/usr/share/ghostty/shell-integration/zsh" "ghostty-integration"
   fi
   doctor_plan_has_entry "$native_plan" "xdg-terminal-exec" && doctor_warn_command xdg-terminal-exec
-  doctor_plan_has_entry "$native_plan" "nautilus" && doctor_warn_command nautilus
+  doctor_plan_has_entry "$native_plan" "strata" && doctor_warn_command strata
   if doctor_plan_has_entry "$native_plan" "neovim" || doctor_plan_has_entry "$native_plan" "nvim"; then
     doctor_warn_command nvim
   fi
@@ -316,6 +316,10 @@ module_90_doctor() {
   fi
   if doctor_portal_planned "$native_plan"; then
     doctor_warn_file "$portal_preferences_file"
+    if [[ "$SKIP_USER_CONFIG" -eq 0 ]] && doctor_plan_has_entry "$native_plan" "strata"; then
+      doctor_warn_file "$TARGET_HOME/.local/share/xdg-desktop-portal/portals/strata.portal"
+      doctor_warn_file "$TARGET_HOME/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.strata.service"
+    fi
   fi
   doctor_warn_file "$user_config_home/xdg-terminals.list"
   if doctor_plan_has_entry "$native_plan" "ghostty"; then
@@ -386,9 +390,9 @@ module_90_doctor() {
     # so the check verifies deployment instead of a hand-synced copy.
     doctor_check_contains "$desktop_environment_file" \
       "$(grep '^PATH=' "$ROOT_DIR/dotfiles/environment/.config/environment.d/10-zz-desktop.conf")"
-    if doctor_plan_has_entry "$native_plan" "nautilus"; then
+    if doctor_plan_has_entry "$native_plan" "strata"; then
       [[ "$SKIP_USER_CONFIG" -eq 1 ]] ||
-        doctor_check_contains "$niri_config_home/dms/binds.kdl" 'spawn "nautilus"'
+        doctor_check_contains "$niri_config_home/dms/binds.kdl" 'spawn "strata"'
     fi
     if doctor_plan_has_entry "$native_plan" "qt6ct" || doctor_plan_has_entry "$native_plan" "qt6ct-kde"; then
       doctor_check_contains "$desktop_environment_file" 'QT_QPA_PLATFORMTHEME=qt6ct'

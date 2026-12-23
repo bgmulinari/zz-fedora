@@ -68,7 +68,7 @@ action	desktop-cursor-theme	theme-font	Niri and graphical applications	Installs 
 flatpak	org.gtk.Gtk3theme.adw-gtk3	theme-font	Flatpak GTK apps	Matches Flatpak GTK3 apps to the base GTK theme.
 flatpak	org.gtk.Gtk3theme.adw-gtk3-dark	theme-font	Flatpak GTK apps	Matches Flatpak GTK3 apps to the base dark GTK theme.
 dnf	xwayland-satellite	niri	Xwayland apps under Niri	Provides Xwayland compatibility for the Niri session.
-dnf	xdg-desktop-portal-gtk	desktop-service	GTK portals	Provides GTK portal implementations for file pickers and settings.
+dnf	xdg-desktop-portal-gtk	desktop-service	GTK portals	Provides GTK portal implementations for settings and printing, and the fallback file picker.
 dnf	xdg-desktop-portal-gnome	desktop-service	GNOME portal integration	Provides portal coverage expected by GTK/GNOME applications.
 dnf	gnome-keyring	dms	desktop secret storage	Provides the Secret Service used for durable desktop credentials.
 dnf	gnome-keyring-pam	dms	desktop secret storage	Unlocks the login keyring from the graphical login password so stored credentials open without a separate prompt.
@@ -91,10 +91,10 @@ dnf	system-config-printer	default-app	print UI	Provides printer configuration UI
 dnf	ipp-usb	desktop-service	printer/scanner discovery	Supports driverless USB printer/scanner devices.
 dnf	avahi	desktop-service	network discovery	Provides mDNS discovery for printers and local services.
 dnf	nss-mdns	desktop-service	network discovery	Resolves mDNS hostnames.
-dnf	strata	default-app	file manager	Provides the default graphical file manager, folder handler, and "Show in folder" service.
-dnf	gvfs-mtp	file-integration	file manager	Enables MTP device access in Nautilus/GVFS.
-dnf	gvfs-nfs	file-integration	file manager	Enables NFS access in Nautilus/GVFS.
-dnf	gvfs-smb	file-integration	file manager	Enables SMB access in Nautilus/GVFS.
+dnf	strata	default-app	file manager	Provides the default graphical file manager, folder handler, file picker, and "Show in folder" service.
+dnf	gvfs-mtp	file-integration	file manager	Enables MTP device access in the file manager through GVFS.
+dnf	gvfs-nfs	file-integration	file manager	Enables NFS access in the file manager through GVFS.
+dnf	gvfs-smb	file-integration	file manager	Enables SMB access in the file manager through GVFS.
 dnf	udisks2	file-integration	removable media	Provides disk management APIs for desktop storage.
 dnf	udiskie	file-integration	removable media	Provides user-session automount support.
 dnf	xdg-utils	file-integration	default apps	Provides XDG helper commands for MIME/default app setup.
