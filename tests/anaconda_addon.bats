@@ -252,6 +252,84 @@ PY
   [ "$status" -eq 0 ]
 }
 
+@test "Anaconda add-on keeps the hardware clock in UTC unless Windows is present" {
+  run env ZZ_REPO_ROOT="$ROOT_DIR" python3 - <<'PY'
+import importlib.util
+import os
+import sys
+import types
+from pathlib import Path
+
+
+def fake(name, **attributes):
+    module = types.ModuleType(name)
+    module.__path__ = []
+    vars(module).update(attributes)
+    sys.modules[name] = module
+
+
+class Service:
+    def __init__(self, proxy):
+        self.proxy = proxy
+
+    def get_proxy(self, _object=None):
+        return self.proxy
+
+
+timezone = types.SimpleNamespace()
+bootloader = types.SimpleNamespace()
+waited = []
+for package in (
+    "pyanaconda",
+    "pyanaconda.core",
+    "pyanaconda.modules",
+    "pyanaconda.modules.common",
+    "pyanaconda.modules.common.constants",
+):
+    fake(package)
+fake("pyanaconda.core.constants", THREAD_STORAGE="storage")
+fake(
+    "pyanaconda.core.threads",
+    thread_manager=types.SimpleNamespace(wait=waited.append),
+)
+fake("pyanaconda.modules.common.constants.objects", BOOTLOADER="bootloader")
+fake(
+    "pyanaconda.modules.common.constants.services",
+    STORAGE=Service(bootloader),
+    TIMEZONE=Service(timezone),
+)
+
+path = Path(os.environ["ZZ_REPO_ROOT"]) / "iso/anaconda-addon/org_zz_fedora/runtime.py"
+spec = importlib.util.spec_from_file_location("zz_fedora_clock_test", path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+def configure(kickstarted, detect_windows):
+    timezone.Kickstarted = kickstarted
+    timezone.IsUTC = False
+    bootloader.DetectWindows = detect_windows
+    module.configure_hardware_clock()
+    return timezone.IsUTC
+
+
+def broken():
+    raise RuntimeError("storage scan failed")
+
+
+assert configure(False, lambda: False) is True
+# The devices must be scanned before Windows can be found on them.
+assert waited == ["storage"]
+assert configure(False, lambda: True) is False
+# A Kickstart that sets the timezone has already decided.
+assert configure(True, lambda: False) is False
+# A failed guess must not break the choices screen.
+assert configure(False, broken) is False
+PY
+
+  [ "$status" -eq 0 ]
+}
+
 @test "Anaconda runtime refresh invokes the embedded loader with source proxy" {
   run env ZZ_REPO_ROOT="$ROOT_DIR" ZZ_TEST_ROOT="$TEST_ROOT" python3 - <<'PY'
 import importlib.util
@@ -525,6 +603,7 @@ PY
   assert_file_contains "$addon/gui/spokes/zz_fedora.py" "write_state("
   assert_file_contains "$addon/gui/spokes/zz_fedora.py" "thread_manager.wait(THREAD_PAYLOAD)"
   assert_file_contains "$addon/gui/spokes/zz_fedora.py" "payload_proxy_url(self.payload)"
+  assert_file_contains "$addon/gui/spokes/zz_fedora.py" "configure_hardware_clock()"
   assert_file_contains "$addon/gui/spokes/zz_fedora.py" "target=self._retry_runtime"
   assert_file_contains "$addon/gui/spokes/zz_fedora.py" "gtk_call_once(self._finish_runtime_retry)"
   assert_file_contains "$addon/gui/spokes/zz_fedora.py" "return to this screen to retry"
@@ -549,6 +628,7 @@ PY
   assert_file_contains "$addon/tui/spokes/zz_fedora.py" "write_state("
   assert_file_contains "$addon/tui/spokes/zz_fedora.py" "thread_manager.wait(THREAD_PAYLOAD)"
   assert_file_contains "$addon/tui/spokes/zz_fedora.py" "payload_proxy_url(self.payload)"
+  assert_file_contains "$addon/tui/spokes/zz_fedora.py" "configure_hardware_clock()"
   assert_file_contains "$addon/tui/spokes/zz_fedora.py" "target=self._retry_runtime"
   assert_file_contains "$addon/tui/spokes/zz_fedora.py" "return to this screen to retry"
   refute_file_contains "$addon/tui/spokes/zz_fedora.py" "_toggle_selection"

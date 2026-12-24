@@ -317,6 +317,7 @@ def install_import_stubs():
     install_module(
         "org_zz_fedora.runtime",
         THREAD_RUNTIME_REFRESH="runtime-refresh",
+        configure_hardware_clock=lambda: None,
         payload_proxy_url=lambda payload: "",
         refresh_runtime=lambda proxy_url, force=False: None,
     )

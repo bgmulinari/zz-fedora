@@ -48,6 +48,12 @@ The implementation follows Fedora/Lorax's Kickstart ISO approach:
   the image, so an installed ISO can be correlated with repository state.
 - The Kickstart leaves disk partitioning, locale, timezone, hostname, root
   password, user creation, and ZZ Fedora execution to Anaconda.
+- Anaconda keeps the hardware clock in UTC unless it finds Windows, but makes
+  that guess only without a Kickstart, and would otherwise install a system
+  that reads the clock as local time. The add-on repeats the guess for the
+  production Kickstart, which cannot carry it: `timezone --utc` without a zone
+  fails to load, and naming a zone would mark Time & Date as answered. The VM
+  harness Kickstart sets its own timezone, so it does not exercise this path.
 - The Kickstart starts from Fedora's bootable core and hardware-support group,
   then adds only the Workstation platform pieces not otherwise guaranteed by
   the managed desktop: standard utilities, NetworkManager submodules, printing

@@ -12,6 +12,7 @@ from pyanaconda.ui.gui.utils import gtk_call_once
 from org_zz_fedora.constants import DEFAULT_DESKTOP_APP_PROFILE
 from org_zz_fedora.runtime import (
     THREAD_RUNTIME_REFRESH,
+    configure_hardware_clock,
     payload_proxy_url,
     refresh_runtime,
 )
@@ -94,6 +95,7 @@ class ZZFedoraSpoke(NormalSpoke):
 
     def _initialize_runtime(self):
         try:
+            configure_hardware_clock()
             try:
                 thread_manager.wait(THREAD_PAYLOAD)
             except Exception as error:  # pylint: disable=broad-except

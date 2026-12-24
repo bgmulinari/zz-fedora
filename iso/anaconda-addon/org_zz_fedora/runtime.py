@@ -1,8 +1,11 @@
 """Remote runtime refresh helpers for the Anaconda add-on."""
 
+import logging
 import os
 import subprocess
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 EMBEDDED_RUNTIME_LOADER = Path("/run/install/repo/zz-fedora/iso/lib/runtime-loader.sh")
 REMOTE_RUNTIME_DIR = Path("/run/zz-fedora/repository")
@@ -17,6 +20,34 @@ def runtime_is_ready():
         and (REMOTE_RUNTIME_DIR / "catalog/units").is_dir()
         and (REMOTE_RUNTIME_DIR / "lib/catalog.py").is_file()
     )
+
+
+def configure_hardware_clock():
+    """Keep the hardware clock in UTC unless Windows shares the machine.
+
+    Anaconda makes this guess itself only when no Kickstart is supplied, so
+    the ZZ Fedora Kickstart would otherwise leave the installed system reading
+    the clock as local time. The Kickstart cannot say it either: a `timezone`
+    command without a zone fails to load, and one with a zone would mark Time &
+    Date as already answered.
+    """
+
+    from pyanaconda.core.constants import THREAD_STORAGE
+    from pyanaconda.core.threads import thread_manager
+    from pyanaconda.modules.common.constants.objects import BOOTLOADER
+    from pyanaconda.modules.common.constants.services import STORAGE, TIMEZONE
+
+    try:
+        timezone_proxy = TIMEZONE.get_proxy()
+        if timezone_proxy.Kickstarted:
+            return
+        thread_manager.wait(THREAD_STORAGE)
+        has_windows = STORAGE.get_proxy(BOOTLOADER).DetectWindows()
+        timezone_proxy.IsUTC = not has_windows
+    except Exception as error:  # pylint: disable=broad-except
+        # A wrong clock mode is recoverable after installation; a failed guess
+        # must not take the choices down with it.
+        log.warning("Could not choose the hardware clock mode: %s", error)
 
 
 def payload_proxy_url(payload):
