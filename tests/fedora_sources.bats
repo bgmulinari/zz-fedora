@@ -8,7 +8,7 @@ setup() {
   source_modules
 }
 
-@test "Terra source cannot replace the DMS stack or the COPR Ghostty" {
+@test "Terra serves only the packages ZZ installs from it" {
   DRY_RUN=0
   fedora_repo_enabled() {
     return 0
@@ -26,7 +26,26 @@ setup() {
   # Enabling Terra must leave the repository's shipped package and metadata
   # signature verification untouched.
   [[ "$output" != *"repo_gpgcheck="* ]]
-  assert_contains "$output" "root:dnf config-manager setopt terra.excludepkgs=dux-qt-runtime*,matugen,dgop,dux-gop,danksearch,dux-search,dms,dms-cli,dms-greeter,dux-greeter,ghostty*,libghostty-vt*"
+  assert_contains "$output" "root:dnf config-manager setopt terra.includepkgs=terra-release,terra-gpg-keys,satty,starship,t3code,zed,zed-cli"
+}
+
+@test "RPM Fusion cannot replace the vendor Discord RPM" {
+  DRY_RUN=0
+  fedora_repo_enabled() {
+    return 0
+  }
+  run_cmd_as_root() {
+    printf 'root:%s\n' "$*"
+  }
+  rpm() {
+    [[ "$*" == "-E %fedora" ]] && printf '%s\n' "$MINIMUM_FEDORA_RELEASE"
+  }
+
+  run fedora_enable_sources rpmfusion-nonfree
+
+  [ "$status" -eq 0 ]
+  assert_contains "$output" "root:dnf config-manager setopt rpmfusion-nonfree.excludepkgs=discord"
+  assert_contains "$output" "root:dnf config-manager setopt rpmfusion-nonfree-updates.excludepkgs=discord"
 }
 
 @test "dux-repo COPR and dependency aliases cannot replace the COPR Ghostty" {
@@ -83,7 +102,7 @@ setup() {
     [[ "$*" == "repolist --enabled" ]] || return 1
     printf '%s\n' \
       'repo id repo name' \
-      'copr:copr.fedorainfracloud.org:atim:starship Copr repo for starship owned by atim' \
+      'copr:copr.fedorainfracloud.org:lihaohong:yazi Copr repo for yazi owned by lihaohong' \
       'fedora Fedora 44 - x86_64'
   }
   run_cmd_as_root() {
@@ -93,7 +112,7 @@ setup() {
     [[ "$*" == "-E %fedora" ]] && printf '%s\n' "$MINIMUM_FEDORA_RELEASE"
   }
 
-  run fedora_enable_sources "copr:atim/starship"
+  run fedora_enable_sources "copr:lihaohong/yazi"
 
   [ "$status" -eq 0 ]
   refute_contains "$output" "dnf copr enable"
@@ -115,10 +134,10 @@ setup() {
     [[ "$*" == "-E %fedora" ]] && printf '%s\n' "$MINIMUM_FEDORA_RELEASE"
   }
 
-  run fedora_enable_sources "copr:atim/starship"
+  run fedora_enable_sources "copr:lihaohong/yazi"
 
   [ "$status" -eq 0 ]
-  assert_contains "$output" "root:dnf copr enable -y atim/starship"
+  assert_contains "$output" "root:dnf copr enable -y lihaohong/yazi"
 }
 
 @test "group COPR enablement is skipped when dnf lists its group_ repo id" {
@@ -147,11 +166,11 @@ setup() {
     [[ "$*" == "repolist --enabled" ]] || return 1
     printf '%s\n' \
       'repo id repo name' \
-      'copr:copr.fedorainfracloud.org:atim:starship-git Copr repo for starship-git owned by atim' \
-      'coprdep:copr.fedorainfracloud.org:atim:starship dependency alias'
+      'copr:copr.fedorainfracloud.org:lihaohong:yazi-git Copr repo for yazi-git owned by lihaohong' \
+      'coprdep:copr.fedorainfracloud.org:lihaohong:yazi dependency alias'
   }
 
-  run fedora_repo_enabled "copr:atim/starship"
+  run fedora_repo_enabled "copr:lihaohong/yazi"
 
   [ "$status" -ne 0 ]
 }
@@ -162,7 +181,7 @@ setup() {
     printf '%s\n' 'repo id repo name'
   }
 
-  run fedora_repo_enabled "copr:atim/starship"
+  run fedora_repo_enabled "copr:lihaohong/yazi"
 
   [ "$status" -ne 0 ]
 }

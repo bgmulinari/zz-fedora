@@ -217,7 +217,8 @@ load_source_descriptor() {
     SOURCE_BOOTSTRAP_EXCEPTION \
     SOURCE_DESCRIPTION \
     SOURCE_REASON \
-    SOURCE_EXCLUDEPKGS <<<"$row"
+    SOURCE_EXCLUDEPKGS \
+    SOURCE_INCLUDEPKGS <<<"$row"
 }
 
 list_source_ids() {

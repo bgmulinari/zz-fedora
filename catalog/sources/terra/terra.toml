@@ -2,7 +2,7 @@ id = "terra"
 kind = "terra"
 label = "Terra"
 required = true
-description = "Terra repository for the satty screenshot editor and optional apps such as Zed and T3 Code"
+description = "Terra repository for the satty screenshot editor, the Starship prompt, and optional apps such as Zed and T3 Code"
 gpg_policy = "unsigned-bootstrap"
 bootstrap_exception = true
 # The release package is fetched unsigned once to obtain terra-gpg-keys.
@@ -10,23 +10,19 @@ bootstrap_exception = true
 # repository metadata are both GPG-verified against the shipped
 # RPM-GPG-KEY-terra<release> key (terra-release sets gpgcheck=1 and
 # repo_gpgcheck=1, and Terra signs repomd.xml with that key).
-reason = "Bootstraps Terra release packages unsigned before installing satty and optional apps; packages and repository metadata are GPG-verified against the shipped Terra key afterwards"
-# Terra also packages the DMS stack; the Dux Labs COPRs own it here, so
-# keep Terra from ever shadowing those builds, the Qt runtime the shell and
-# the greeter load included.
-excludepkgs = [
-  "dux-qt-runtime*",
-  "matugen",
-  "dgop",
-  "dux-gop",
-  "danksearch",
-  "dux-search",
-  "dms",
-  "dms-cli",
-  "dms-greeter",
-  "dux-greeter",
-  # The scottames/ghostty COPR owns Ghostty. Its single RPM ships the files
-  # Terra splits into subpackages, so keep all of Terra's out of the solver.
-  "ghostty*",
-  "libghostty-vt*",
+reason = "Bootstraps Terra release packages unsigned before installing satty, Starship, and optional apps; packages and repository metadata are GPG-verified against the shipped Terra key afterwards"
+# Terra rebuilds packages that Fedora, RPM Fusion, the COPRs, and vendors
+# already ship, and dnf would take whichever build is newest. Only the
+# packages ZZ installs from Terra on purpose are visible, plus the release
+# packages that keep the repository itself current across Fedora upgrades.
+# Add a package here when a unit starts installing it from Terra, including
+# any dependency that only Terra carries (zed-cli for zed).
+includepkgs = [
+  "terra-release",
+  "terra-gpg-keys",
+  "satty",
+  "starship",
+  "t3code",
+  "zed",
+  "zed-cli",
 ]

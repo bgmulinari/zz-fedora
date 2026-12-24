@@ -132,28 +132,32 @@ fedora_copr_repo_ids() {
   '
 }
 
-# Apply the source descriptor's excludepkgs list (compiled from the
-# catalog TOML) to the dnf repo the source enables, so repository
+# Apply the source descriptor's excludepkgs and includepkgs lists (compiled
+# from the catalog TOML) to a dnf repo the source enables, so repository
 # ownership rules live next to the source definition instead of being
 # hard-coded per source id here.
-fedora_apply_source_excludepkgs() {
+fedora_apply_source_package_filters() {
   local repo_id="$1"
-  [[ -n "${SOURCE_EXCLUDEPKGS:-}" ]] || return 0
-  run_cmd_as_root dnf config-manager setopt "${repo_id}.excludepkgs=${SOURCE_EXCLUDEPKGS}"
+  if [[ -n "${SOURCE_EXCLUDEPKGS:-}" ]]; then
+    run_cmd_as_root dnf config-manager setopt "${repo_id}.excludepkgs=${SOURCE_EXCLUDEPKGS}" || return 1
+  fi
+  if [[ -n "${SOURCE_INCLUDEPKGS:-}" ]]; then
+    run_cmd_as_root dnf config-manager setopt "${repo_id}.includepkgs=${SOURCE_INCLUDEPKGS}" || return 1
+  fi
 }
 
-fedora_apply_copr_source_excludepkgs() {
+fedora_apply_copr_source_package_filters() {
   local project="$1"
-  [[ -n "${SOURCE_EXCLUDEPKGS:-}" ]] || return 0
+  [[ -n "${SOURCE_EXCLUDEPKGS:-}${SOURCE_INCLUDEPKGS:-}" ]] || return 0
   local direct_repo_id repo_id direct_seen=0
   direct_repo_id="$(fedora_copr_repo_id "$project")"
   while IFS= read -r repo_id; do
     [[ -n "$repo_id" ]] || continue
     [[ "$repo_id" == "$direct_repo_id" ]] && direct_seen=1
-    fedora_apply_source_excludepkgs "$repo_id" || return 1
+    fedora_apply_source_package_filters "$repo_id" || return 1
   done < <(fedora_copr_repo_ids "$project")
   if [[ "$direct_seen" -eq 0 ]]; then
-    fedora_apply_source_excludepkgs "$direct_repo_id"
+    fedora_apply_source_package_filters "$direct_repo_id"
   fi
 }
 
@@ -172,7 +176,7 @@ fedora_enable_sources() {
         log_progress "Enabling Fedora COPR source: $SOURCE_PROJECT"
         run_cmd_as_root dnf copr enable -y "$SOURCE_PROJECT"
       fi
-      fedora_apply_copr_source_excludepkgs "$SOURCE_PROJECT"
+      fedora_apply_copr_source_package_filters "$SOURCE_PROJECT"
       ;;
     terra)
       if ! fedora_repo_enabled "$SOURCE_ID"; then
@@ -189,7 +193,7 @@ fedora_enable_sources() {
       # its repomd.xml with the same RPM-GPG-KEY-terra<release> key that
       # terra-gpg-keys installs, so both package and metadata verification
       # stay exactly as the repository configures them from here on.
-      fedora_apply_source_excludepkgs terra
+      fedora_apply_source_package_filters terra
       ;;
     rpmfusion)
       case "$SOURCE_ID" in
@@ -210,6 +214,10 @@ fedora_enable_sources() {
           run_cmd_as_root dnf install -y rpmfusion-nonfree-appstream-data
           ;;
       esac
+      # The release packages split each repository into a frozen release repo
+      # and its updates; both serve the same package names.
+      fedora_apply_source_package_filters "$SOURCE_ID" || return 1
+      fedora_apply_source_package_filters "$SOURCE_ID-updates"
       ;;
     vendor)
       case "$SOURCE_ID" in
@@ -411,8 +419,8 @@ fedora_enable_services_now() {
 # An "owner/project" COPR counts as enabled only when dnf lists its exact
 # repo id among the enabled repositories: `dnf copr list` also shows
 # disabled projects, and a substring match would accept a project whose
-# name merely starts with the wanted one (atim/starship-git for
-# atim/starship). The header row dnf5 prints ("repo id ...") never equals
+# name merely starts with the wanted one (lihaohong/yazi-git for
+# lihaohong/yazi). The header row dnf5 prints ("repo id ...") never equals
 # a real id.
 fedora_copr_repo_enabled() {
   local project="$1"

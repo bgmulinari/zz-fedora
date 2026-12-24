@@ -517,6 +517,46 @@ TOML
   assert_contains "$output" "unsupported source kind 'brew'"
 }
 
+@test "a dnf step cannot use an allowlisted source that hides its packages" {
+  local sandbox="$TEST_ROOT/sandbox-allowlist"
+  make_minimal_sandbox "$sandbox"
+  write_catalog_file "$sandbox" sources/terra/allowlist.toml <<'TOML'
+id = "terra-fixture"
+kind = "terra"
+label = "Allowlisted Terra"
+description = "Terra fixture"
+gpg_policy = "repo-gpg-key"
+reason = "Test fixture"
+includepkgs = ["listed*"]
+TOML
+  write_catalog_file "$sandbox" units/dev/listed.toml <<'TOML'
+id = "dev-listed"
+description = "Installs a listed package next to a Fedora one"
+
+[[install]]
+backend = "dnf"
+sources = ["terra-fixture"]
+packages = ["listed-tool.x86_64", "from-fedora"]
+TOML
+
+  run catalog_validate "$sandbox"
+  [ "$status" -eq 0 ]
+
+  write_catalog_file "$sandbox" units/dev/hidden.toml <<'TOML'
+id = "dev-hidden"
+description = "Installs a package the allowlist hides"
+
+[[install]]
+backend = "dnf"
+sources = ["terra-fixture"]
+packages = ["hidden-tool"]
+TOML
+
+  run catalog_validate "$sandbox"
+  [ "$status" -ne 0 ]
+  assert_contains "$output" "units/dev/hidden.toml: source 'terra-fixture' does not list any package of install step #1 in its 'includepkgs'"
+}
+
 @test "choice ids are unique per category and default must be a boolean" {
   local sandbox="$TEST_ROOT/sandbox-choice-ids"
   write_catalog_file "$sandbox" units/misc/dup-a.toml <<'TOML'
@@ -784,9 +824,9 @@ TOML
   assert_equal "Official Brave RPM repository" "$SOURCE_DESCRIPTION"
   assert_equal "Provides optional Brave browser package" "$SOURCE_REASON"
 
-  load_source_descriptor copr:atim/starship
+  load_source_descriptor copr:lihaohong/yazi
   assert_equal "copr" "$SOURCE_KIND"
-  assert_equal "atim/starship" "$SOURCE_PROJECT"
+  assert_equal "lihaohong/yazi" "$SOURCE_PROJECT"
   assert_equal "1" "$SOURCE_REQUIRED"
   assert_equal "copr-plugin" "$SOURCE_GPG_POLICY"
 

@@ -11,5 +11,4 @@ description = "Simple terminal interface for Git commands"
 
 [[install]]
 backend = "dnf"
-sources = ["copr:dejan/lazygit"]
 packages = ["lazygit"]

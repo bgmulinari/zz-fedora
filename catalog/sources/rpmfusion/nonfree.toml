@@ -5,3 +5,6 @@ required = true
 description = "RPM Fusion nonfree repository"
 gpg_policy = "rpm-gpg-import"
 reason = "Provides nonfree RPM Fusion packages and appstream metadata"
+# Discord comes from its vendor's own RPM; RPM Fusion's build must not
+# replace it on an update.
+excludepkgs = ["discord"]

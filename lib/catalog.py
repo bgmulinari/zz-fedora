@@ -22,7 +22,8 @@ The compiled layout under --out:
   steps.tsv             bundle_id, step_index, backend, sources
   items.tsv             bundle_id, step_index, backend, item
   sources.tsv           id, kind, label, project, required, gpg_policy,
-                        bootstrap_exception, description, reason, excludepkgs
+                        bootstrap_exception, description, reason, excludepkgs,
+                        includepkgs
   user-services.tsv     bundle_id, kind (enable|wants), unit, parent
                         (parent is set only for wants rows and stays the
                         last column so tab-IFS readers survive it empty)
@@ -42,6 +43,7 @@ Requires Python >= 3.11 (tomllib). No third-party dependencies.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import re
 import sys
 import tomllib
@@ -106,11 +108,12 @@ SOURCE_KEYS = {
     "bootstrap_exception",
     "reason",
     "excludepkgs",
+    "includepkgs",
 }
 
-# Only these source kinds enable a dnf repository whose id the installer
-# can derive, so only they may carry an excludepkgs ownership list.
-EXCLUDEPKGS_KINDS = ("copr", "terra")
+# Only these source kinds enable dnf repositories whose ids the installer
+# can derive, so only they may carry package-ownership lists.
+PACKAGE_FILTER_KINDS = ("copr", "rpmfusion", "terra")
 
 
 class Errors:
@@ -234,6 +237,7 @@ class Source:
         self.bootstrap_exception = optional_bool(errors, where, table, "bootstrap_exception")
         self.project = clean_string(errors, where, "project", table.get("project", ""))
         self.excludepkgs = string_list(errors, where, table, "excludepkgs")
+        self.includepkgs = string_list(errors, where, table, "includepkgs")
 
         if self.id and not SOURCE_ID_RE.match(self.id):
             errors.add(where, f"invalid source id '{self.id}'")
@@ -248,13 +252,23 @@ class Source:
                 errors.add(where, f"'project' is required for {self.kind} sources")
         elif self.project:
             errors.add(where, "'project' is only valid for copr and artifact sources")
-        if self.excludepkgs and self.kind not in EXCLUDEPKGS_KINDS:
-            errors.add(
-                where,
-                "'excludepkgs' is only valid for "
-                + " and ".join(EXCLUDEPKGS_KINDS)
-                + " sources",
-            )
+        for key in ("excludepkgs", "includepkgs"):
+            if getattr(self, key) and self.kind not in PACKAGE_FILTER_KINDS:
+                errors.add(
+                    where,
+                    f"'{key}' is only valid for "
+                    + ", ".join(PACKAGE_FILTER_KINDS)
+                    + " sources",
+                )
+
+    def serves(self, package: str) -> bool:
+        """Whether the source's package filters leave this dnf spec visible."""
+        name = re.sub(r"\.(noarch|x86_64|i686)$", "", package)
+        if any(fnmatch.fnmatchcase(name, glob) for glob in self.excludepkgs):
+            return False
+        return not self.includepkgs or any(
+            fnmatch.fnmatchcase(name, glob) for glob in self.includepkgs
+        )
 
 
 class InstallStep:
@@ -464,6 +478,22 @@ class Catalog:
                 for source_id in step.sources:
                     if source_id not in self.sources:
                         self.errors.add(where, f"unknown source id '{source_id}'")
+                        continue
+                    # An allowlisted repository hides everything it does not
+                    # name, so a step that needs it for nothing visible would
+                    # fail to resolve, or resolve from somewhere else.
+                    source = self.sources[source_id]
+                    if (
+                        source.includepkgs
+                        and step.backend == "dnf"
+                        and step.items
+                        and not any(source.serves(item) for item in step.items)
+                    ):
+                        self.errors.add(
+                            where,
+                            f"source '{source_id}' does not list any package of "
+                            f"install step #{step.index + 1} in its 'includepkgs'",
+                        )
                 if step.backend in BACKENDS and not step.items and not step.sources:
                     item_key = BACKEND_ITEM_KEY[step.backend]
                     self.errors.add(
@@ -625,6 +655,7 @@ def compile_catalog(catalog: Catalog, out_dir: Path) -> None:
                     source.description,
                     source.reason,
                     ",".join(source.excludepkgs),
+                    ",".join(source.includepkgs),
                 )
             )
         )

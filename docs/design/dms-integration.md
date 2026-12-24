@@ -37,23 +37,32 @@ package unnecessary, so ZZ does not install it.
 `dms doctor --json` result, which supplies both the `scripts/` appliers used
 at first login and the `Common/settings` specs used by the seed-diff tool.
 
-Repo-priority rules keep ownership deterministic. Each rule is declared as
-an `excludepkgs` list on the source's own catalog TOML, compiled into
-`sources.tsv`, and applied generically by `fedora_enable_sources`
-(`lib/fedora.sh`) to the dnf repository the source enables — so a COPR
-migration updates the ownership rule together with the source definition:
+Package-ownership rules keep each package coming from its intended
+repository. dnf otherwise takes the newest build any enabled repository
+offers, on install and on every later update. Each rule is an `includepkgs`
+or `excludepkgs` list on the source's own catalog TOML, compiled into
+`sources.tsv`, and applied by `fedora_enable_sources` (`lib/fedora.sh`) to
+the dnf repositories the source enables — so a COPR migration updates the
+ownership rule together with the source definition:
 
-- `catalog/sources/terra/terra.toml` excludes
-  `dux-qt-runtime*,matugen,dgop,dux-gop,danksearch,dux-search,dms,dms-cli,dms-greeter,dux-greeter`
-  so the DMS stack always resolves from the Dux Labs COPRs. `base-dms` also
-  names `dux-qt-runtime` explicitly: the dms RPM depends on the boolean
-  `(dux-qt-runtime or dux-qt-runtime-git)`, and naming the stable package
-  keeps dnf from settling on the `-git` snapshot build.
-- `catalog/sources/copr/duxlabs-dux-repo.toml` and
-  `catalog/sources/terra/terra.toml` both exclude
+- `catalog/sources/terra/terra.toml` is an allowlist: Terra rebuilds
+  thousands of packages, including the DMS stack, Ghostty, Steam,
+  and Discord, so only the ones ZZ installs from it (`includepkgs`) are
+  visible. A repository `priority` would not do: it only settles names two
+  enabled repositories share, and Terra would still take over a package
+  installed from a vendor RPM. Catalog validation rejects a dnf step that
+  names Terra without listing one of its packages there. Installing anything
+  else from Terra takes a one-off
+  `dnf install --setopt=terra.includepkgs= <package>`, and such a package
+  gets no updates from a plain `dnf upgrade`.
+- `catalog/sources/rpmfusion/nonfree.toml` excludes `discord`, which ZZ
+  installs from the vendor's RPM.
+- `catalog/sources/copr/duxlabs-dux-repo.toml` excludes
   `ghostty*,libghostty-vt*`, so the `scottames/ghostty` COPR always owns
-  Ghostty (both also build it). Ownership uses `excludepkgs` rather than a dnf
-  repository `priority`, which would also apply to the COPR's other packages.
+  Ghostty.
+- `base-dms` names `dux-qt-runtime` explicitly: the dms RPM depends on the
+  boolean `(dux-qt-runtime or dux-qt-runtime-git)`, and naming the stable
+  package keeps dnf from settling on the `-git` snapshot build.
 
 DMS bundles its UI fonts (Inter Variable, FiraCode Nerd Font, Material
 Symbols Rounded) through Qt FontLoader, so no font packages are required
