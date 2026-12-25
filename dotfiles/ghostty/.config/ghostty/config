@@ -18,7 +18,6 @@ background-opacity = 0.90
 
 # Shader
 custom-shader = shaders/cursor_tail.glsl
-custom-shader-animation = always
 
 # Misc
 copy-on-select = both
